@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>STAGING の Next.js ビルド OOM — VIO-4353</title>
+<meta name="description" content="STAGING サーバーの Turbopack 本番ビルドが Linux の OOM キラーに停止される原因：調査結果、ローカル再現の試み、確定した原因と未確認の仮説、Turbopack ビルドを STAGING で動かすための計画。">
+<link rel="stylesheet" href="../main.css">
+</head>
+<body>
+<div class="shell">
+  <nav class="nav">
+    <a class="nav-back" href="index.html">&larr; 戻る</a>
+    <div class="nav-brand">
+      <div class="nav-brand-label">VIO-4353</div>
+      <div class="nav-brand-title">STAGING の Next.js<br>ビルド OOM</div>
+      <div class="nav-brand-sub"><time datetime="2026-11-27T16:03:00+07:00">作成: 2026-11-27 16:03</time><time datetime="2026-11-27T18:05:00+07:00">更新: 2026-11-27 18:05</time></div>
+    </div>
+    <a href="#overview">概要</a>
+    <div class="nav-section-label">調査</div>
+    <a href="#issue">ビジネス上の問題</a>
+    <a href="#evidence">調査結果（エビデンス）</a>
+    <a href="#root-cause">根本原因</a>
+    <div class="nav-section-label">対応計画</div>
+    <a href="#solution">解決策</a>
+    <a href="#expectation">期待する結果</a>
+    <a href="#scope">対象範囲</a>
+    <div class="nav-section-label">状況</div>
+    <a href="#open-items">未解決事項・注意点</a>
+  </nav>
+
+  <main class="main">
+
+    <section id="overview">
+      <h1>STAGING の Next.js ビルドがメモリ不足になる理由</h1>
+      <p class="lede">STAGING サーバーでは、既定の <strong>Turbopack</strong> 本番ビルドが Linux のメモリ不足（OOM）キラーに停止されます。そのため現在は回避策として <strong>webpack</strong>（<code>--webpack</code>）でビルドしており、約 39 分かかります。<strong>このチケットの目的は、Turbopack ビルドを STAGING で数分で動かせるようにすることです。</strong>このページは、サーバーの読み取り専用スキャン 2 回とローカルでの再現実験（いずれも <strong>2026-11-27</strong>）の結果をまとめ、<em>確定した事実</em>と<em>まだ仮説の段階のもの</em>を区別して、計画を示します。</p>
+
+      <div class="kpi-row">
+        <div class="kpi"><div class="n">14.9 GiB</div><div class="l">最後の OOM 時に Turbopack ビルドが必要としたメモリ（RAM 約 5.0 GiB + スワップ約 9.9 GiB）</div></div>
+        <div class="kpi"><div class="n">約 3 GiB</div><div class="l">同じコードをノート PC でビルドしたときの、正常な Turbopack コンパイルのピークメモリ（17〜33 秒）</div></div>
+        <div class="kpi"><div class="n">17.8 GiB</div><div class="l">サーバーの RAM + スワップ（5.8 + 12）。他サービス約 1.8 GiB と共有</div></div>
+        <div class="kpi"><div class="n">26</div><div class="l">起動後の OOM 発生回数。過去 30 日のカーネルログでは、停止されたのはすべて Next.js ビルド</div></div>
+        <div class="kpi"><div class="n">38:55</div><div class="l">webpack ビルドの所要時間（CPU 使用率は 56% のみ）。10/6 の Turbopack コンパイルは約 36 秒</div></div>
+      </div>
+
+      <div class="callout verified"><span class="dot">✓</span><p><span class="badge b-verified">結論</span> メモリを急増させているのはソースコードではありません。STAGING で停止されたコミットそのものを、ノート PC では約 3 GiB・17 秒でコンパイルできます。約 15 GiB に膨らむ原因はサーバー固有のもの（状態または環境）で、まだ特定できていません。他のプロセスを止めるだけでは解決しません（使用量は約 1.8 GiB のみ）。</p></div>
+    </section>
+
+    <section id="issue">
+      <h2>ビジネス上の問題</h2>
+      <p class="section-note">技術に詳しくない方向けの説明です。</p>
+      <div class="card">
+        <p>STAGING サイトのビルドに非常に時間がかかり、メモリ不足でサーバーがビルドを強制的に止めてしまうことがよくあります。速いほうのビルド方法が STAGING では動かないため、遅い方法を使っています。失敗するたびに時間が無駄になり、STAGING でのテストが遅れ、STAGING サイトが中途半端なビルド状態になることもあります。</p>
+      </div>
+    </section>
+
+    <section id="evidence">
+      <h2>調査結果（エビデンス）</h2>
+      <p class="section-note">情報源：2 回の読み取り専用スキャン（2026-11-27 の 08:36 と 15:32）、サーバー上のビルドログ、カーネルの OOM 記録、ローカルでのビルド実験。サーバーは 4 vCPU の仮想マシンで、RAM 5.8 GiB、スワップ 12 GiB、Next.js 16.3.2 / Node 20.20.2 で稼働しています。</p>
+
+      <h3>サーバー上のビルド履歴</h3>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>日付</th><th>バンドラー / コマンド</th><th>結果</th><th>主な数値</th></tr></thead>
+          <tbody>
+            <tr><td>10/6</td><td>Turbopack（デプロイスクリプト経由、2 回）</td><td><span class="yes">成功</span></td><td>コンパイル 36.1 秒と 28.7 秒。最初のログでは TypeScript 40 秒、静的ページ生成 23 秒（合計約 100 秒）、221 ページ。メモリは未記録</td></tr>
+            <tr><td>11/16</td><td>Turbopack</td><td><span class="gated">失敗</span></td><td>08:31〜11:53 に OOM が 10 回。最後のログは <code>.next/server/…</code> の <code>ENOENT</code> で終了（ビルド中に <code>.next</code> フォルダが消えた）</td></tr>
+            <tr><td>11/18 16:50</td><td>Turbopack、<code>npx next build</code>（<code>--max-old-space-size=10240</code>）</td><td><span class="gated">7:00 で停止（exit 137）</span></td><td>ピーク RSS 4.25 GiB、メジャーページフォルト 802,003 回、ディスク読み込み約 23 GiB</td></tr>
+            <tr><td>11/26 11:03</td><td>webpack、<code>npm run build -- --webpack</code>（回避策）</td><td><span class="yes">成功（ただし 38:55）</span></td><td>コンパイル 37.1 分、ピーク RSS 4.9 GiB、CPU 56%、メジャーページフォルト 5,069,380 回、ディスク読み込み約 54 GiB、229 ページ</td></tr>
+            <tr><td>11/27 約 15:06</td><td>Turbopack、<code>npm run build</code></td><td><span class="gated">15:14:11 に停止</span></td><td>RAM 約 5.0 GiB + スワップ約 9.9 GiB、仮想サイズ約 50 GiB、15:10 からスワップ 100% 使用</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>各停止時にカーネルが記録した内容</h3>
+      <details class="collapse">
+        <summary>カーネル OOM 記録を表示 / 非表示</summary>
+        <div class="card">
+          <div class="tbl-wrap">
+            <table>
+              <thead><tr><th>時刻（カーネルログ）</th><th>停止された対象</th><th>RAM 使用量（anon）</th><th>空きスワップ / 総スワップ</th></tr></thead>
+              <tbody>
+                <tr><td>11/16 11:52</td><td><span class="pill">next-build</span></td><td>4.90 GiB</td><td>76 kB / 9.3 GiB</td></tr>
+                <tr><td>11/17 10:58</td><td><span class="pill">next-build</span></td><td>4.75 GiB</td><td>204 kB / 9.3 GiB</td></tr>
+                <tr><td>11/17 11:11</td><td><span class="pill">next-build</span></td><td>4.74 GiB</td><td>184 kB / 9.3 GiB</td></tr>
+                <tr><td>11/18 16:49</td><td><span class="pill">next-build</span></td><td>3.90 GiB</td><td>184 kB / 12 GiB</td></tr>
+                <tr><td>11/18 17:13</td><td><span class="pill">next-build</span></td><td>4.45 GiB</td><td>140 kB / 12 GiB</td></tr>
+                <tr><td>11/27 15:14</td><td><span class="pill">next-build</span></td><td>4.99 GiB（+ スワップ 9.87 GiB）</td><td>208 kB / 12 GiB</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="section-note">同じ記録から、ページキャッシュが約 35 MB まで圧迫されていたことも分かります。つまりビルドだけでなくマシン全体がスラッシング（スワップの激しい出入り）状態でした。</p>
+        </div>
+      </details>
+
+      <h3>最後の停止前後のリソース履歴（sysstat）</h3>
+      <div class="callout verified"><span class="dot">✓</span><p><span class="badge b-verified">確認済み</span> 15:10 の時点でスワップは 100% 使用、利用可能メモリは約 92 MiB、ページキャッシュは約 25 MiB でした。その後 10 分間、カーネルは毎秒約 10 万ページのメモリ走査を行い、ディスクから毎秒約 534 MiB を読み戻しました。稼働中の STAGING アプリもスワップに追い出され、常駐サイズは約 470 MB から約 40 MB に減り、約 530 MB がスワップに載っていました。</p></div>
+
+      <h3>ローカル再現の試み（ノート PC）</h3>
+      <p class="section-note">Next.js リポジトリの使い捨てクローンを Turbopack（<code>next build</code>）でビルドし、STAGING で停止される段階である「Compiled successfully」で止めました。メモリはビルドのプロセス全体のピーク値です。Windows ノート PC（12 CPU）、各ケース 1 回の実行です。</p>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>テスト</th><th>コンパイル時間</th><th>ピークメモリ</th></tr></thead>
+          <tbody>
+            <tr><td>10/6 のコミット（<code>b9a65678</code>、サーバーで最後に正常だった時点）</td><td>33 秒</td><td>3.25 GiB</td></tr>
+            <tr><td>11/12 のコミット（<code>f0b7c55f</code>、最初の停止の直前）</td><td>22 秒</td><td>2.94 GiB</td></tr>
+            <tr><td>11/26 のコミット（<code>d0223dcad</code>、STAGING がビルドしていたコミット）</td><td>17 秒</td><td>3.04 GiB</td></tr>
+            <tr><td>同じコミット + サーバー相当のフォルダ：<code>.next/cache/fetch-cache</code> に 44,000 個のダミーキャッシュファイル（約 4.4 GiB）と <code>storage/</code></td><td>53 秒</td><td>3.03 GiB</td></tr>
+            <tr><td>同じコミットを Node 20.20.2（サーバーと同じバージョン）、4 CPU 固定で実行</td><td>25 秒</td><td>2.77 GiB</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="callout verified"><span class="dot">✓</span><p><span class="badge b-verified">確認済み</span> 10/6 から 11/26 までのどのコミットも、ノート PC ではメモリ急増を再現しないため、コード側で二分探索する対象はありません。Node のバージョンと CPU 数は原因ではなく、大きなキャッシュフォルダはコンパイルを遅くする（約 3 倍）だけで、メモリは増やしません。</p></div>
+    </section>
+
+    <section id="root-cause">
+      <h2>根本原因</h2>
+      <p class="section-note">各項目に検証状況を付けています。緑 = データで確定、黄 = まだテストが必要な仮説または推測、紫 = 不明。</p>
+
+      <div class="item"><div class="item-head"><div class="item-title">1. ビルドが必要とするメモリがサーバーの容量を超えている</div><span class="badge b-verified">確認済み</span></div><div class="item-ev">最後の停止時、ビルドプロセスは RAM に約 5.0 GiB、スワップに約 9.9 GiB（合計約 14.9 GiB）を保持していました。サーバーの RAM + スワップは合計 17.8 GiB で、他のサービスも使用しています。仮想サイズは約 50 GiB でした。同じコードの正常なビルドは、コンパイル段階で約 3 GiB しか必要としません。</div></div>
+
+      <div class="item"><div class="item-head"><div class="item-title">2. スワップが尽き、その前にシステムがスラッシングする</div><span class="badge b-verified">確認済み</span></div><div class="item-ev">カーネルの OOM 記録ではすべてスワップが空でした（空き 76〜208 kB）。尽きる前から、サーバーはスワップ処理に時間を取られます。webpack ビルドは CPU 使用率が 56% にとどまり、メジャーページフォルトが約 500 万回発生しました。これが、成功してもビルドが遅い理由です。スワップを増やしても、スラッシングが長引くだけです。</div></div>
+
+      <div class="item"><div class="item-head"><div class="item-title">3. STAGING 用の低メモリビルド設定が有効になっていない</div><span class="badge b-verified">確認済み</span></div><div class="item-ev"><code>stg-next.config.ts</code> の STAGING 向け設定は <code>VIECOI_NEXT_APP_ENV=dev</code> のときだけ適用されますが、サーバーの <code>.env.production.local</code> では <code>prod</code> になっています。ビルドログでも裏付けられています：静的ページ生成は <b>3 ワーカー</b>で動作し（設定が有効なら 1）、TypeScript チェックも実行されています（設定が有効なら省略）。この変数は <code>next.config.ts</code> だけが読み、実行時には使われないため、STAGING で <code>dev</code> にしても安全です。ただし、このファイル自身の説明どおり設定の多くは Turbopack では効果がないため、これだけではコンパイル段階のメモリは解決しません。</div></div>
+
+      <div class="item"><div class="item-head"><div class="item-title">4. Node のヒープ上限を上げても Turbopack には効かない</div><span class="badge b-verified">確認済み</span></div><div class="item-ev">11/18 のビルドは <code>--max-old-space-size=10240</code> を付けて実行しましたが、7 分で停止されました。Turbopack のメモリは Node（V8）のヒープの外にあるため、このフラグでは上限になりません。効果があるのは webpack ビルドだけです。</div></div>
+
+      <div class="item"><div class="item-head"><div class="item-title">5. ソースコードとビルドツールは原因ではない</div><span class="badge b-verified">ローカルで確認済み</span></div><div class="item-ev">10/6 のコミット、11/12 のコミット、STAGING がビルドしていたコミットそのものは、いずれも 2.9〜3.3 GiB・17〜33 秒でコンパイルできます。Node 20.20.2・4 CPU でも、STAGING と同じく <code>inlineCss</code> を有効にしても同様です。10/29 に追加された <code>cloudflare</code> パッケージはどこからも import されておらず（キャッシュ削除処理は素の <code>fetch</code> を使用）、バンドルには含まれません。制約：Windows、各 1 回、コンパイル段階のみ。</div></div>
+
+      <div class="item"><div class="item-head"><div class="item-title">6. サーバー固有の状態または環境が引き金になっている</div><span class="badge b-assume">有力な仮説</span></div><div class="item-ev">コードが問題ないなら、原因はサーバー固有のものです。候補（いずれも未検証）：<b>(a)</b> 過去に強制停止されたビルドが残した、破損している可能性のある Turbopack ディスクキャッシュ。11/16 のログに <code>Persisting failed … .sst</code> があり、1.3 GiB の Turbopack キャッシュが毎回のビルドで再利用されています。<b>(b)</b> Turbopack ディスクキャッシュの Linux 固有の挙動（メモリマップドファイル）。<b>(c)</b> ローカル実験に含まれていない、サーバーの <code>.env.production.local</code> のその他の設定。<b>(d)</b> ローカルと異なるインストール済みパッケージ（<code>node_modules</code> はサーバーで 912 MB、ローカルで 622 MB。差の一部は Linux 用ネイティブバイナリと思われます）。</div></div>
+
+      <div class="item"><div class="item-head"><div class="item-title">7. 3 つの API ルートが原因でプロジェクト全体がトレースされる</div><span class="badge b-assume">弱まった仮説</span></div><div class="item-ev"><code>src/app/api/salary-tools/{bhtn,gross-net,pit}/[...path]/route.ts</code>（48 行目、<code>process.cwd()</code> から組み立てたパスへの <code>fs.readFile</code>）について、ビルドは <i>「Dynamic filesystem access causes tracing of the whole project」</i>と警告します。警告は事実で、ビルドが正常だった 10/6 にも出ていました。プロジェクトフォルダに 44,000 個の追加ファイル（約 4.4 GiB）を置いても、ローカルのコンパイルのメモリは増えませんでした。<b>未検証：</b>「Compiled successfully」より後のトレース段階と、サーバーの実データ。</div></div>
+
+      <div class="item"><div class="item-head"><div class="item-title">8. <code>.next/cache</code> が非常に大きい（6.5 GiB）</div><span class="badge b-assume">弱まった仮説</span></div><div class="item-ev"><code>fetch-cache</code> 4.4 GiB、<code>turbopack</code> 1.3 GiB、<code>webpack</code> 822 MiB。ディスクは 91% 使用済みです。サイズだけではローカル実験でメモリは増えませんでした。ただし、項目 6(a)（破損した Turbopack キャッシュ）を通じて影響する可能性は残ります。これはサイズとは別の話です。</div></div>
+
+      <div class="item"><div class="item-head"><div class="item-title">9. <code>inlineCss</code> と大規模なレガシー CSS 処理</div><span class="badge b-verified">コンパイル段階では除外</span></div><div class="item-ev">ローカルの全実行で <code>inlineCss</code> を有効にし、CSS 処理も実際のビルドと同じく実行しましたが、コンパイルは約 3 GiB のままでした。</div></div>
+
+      <div class="item"><div class="item-head"><div class="item-title">10. ビルドが重複して走る、または手動で起動されている</div><span class="badge b-assume">一部確認済み</span></div><div class="item-ev">11/16 のログは <code>.next</code> 内の <code>ENOENT</code> とキャッシュ書き込みの失敗で終わっています。ビルド中に何かが <code>.next</code> を削除したことを示します。原因は重複したビルドまたはデプロイの可能性が高いと考えられます（推測）。デプロイログを待つだけの監視ループがサーバー上にいくつも残っています。デプロイスクリプトにはロックがありますが、手動で実行したビルドはそれを使いません。</div></div>
+
+      <div class="item"><div class="item-head"><div class="item-title">11. 他のサービスもメモリを使うが、決定的な割合ではない</div><span class="badge b-verified">確認済み</span></div><div class="item-ev">アイドル時の使用量は約 1.8 GiB：PHP-FPM 約 0.7 GiB、PHP キューワーカー約 0.35 GiB、他の Next.js サーバー、PM2、nginx。これをすべて止めても利用可能メモリは約 4 GiB です。正常なコンパイル（約 3 GiB）には足りますが、余裕は約 1 GiB しかなく、ビルドの後続段階は計測していません。</div></div>
+
+      <div class="item"><div class="item-head"><div class="item-title">12. 原因ではないと確認できたもの</div><span class="badge b-verified">確認済み</span></div><div class="item-ev">コンテナ／cgroup の制限（すべての OOM が <code>global_oom</code>、<code>MemoryMax</code> なし）、<code>ulimit</code> の上限、Docker、共有メモリ（<code>/dev/shm</code> は空）、Node のバージョンや CPU 数の影響、稼働中サービスのメモリ増加（30 秒間のサンプルでは増加なし。それより長いサンプルは未取得）。</div></div>
+    </section>
+
+    <section id="solution">
+      <h2>解決策</h2>
+      <p class="section-note">提案であり、サーバーではまだ実行していません。<b>目的：既定の Turbopack ビルドを STAGING で動かすこと。</b>各ステップは低コストで、ビルドがメモリに収まった時点で探索を止められる順に並べています。ステップ 0 のメモリ上限の下で終了コード 0 となり、合計数分で終われば、そのステップは合格です。</p>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>ステップ</th><th>対応</th><th>目的 / 期待される効果</th><th>状況</th></tr></thead>
+          <tbody>
+            <tr><td>0</td><td><b>すべての STAGING ビルドにメモリ上限を設ける：</b>swap なし・3800 MB 上限の systemd スコープ内でビルドを実行する（コマンドは表の下）。上限は RAM 5.8 GiB から他サービスの約 1.8 GiB を引いた値</td><td>暴走したビルドは 7 分以上サーバーをスラッシングさせて STAGING をスワップに追い出す代わりに、数秒で自分だけが停止する。各試行のピークメモリも記録できる。</td><td><span class="badge b-assume">提案</span></td></tr>
+            <tr><td>1</td><td><b>クリーンビルド：</b><code>.next</code>（<code>.next/cache/turbopack</code> を含む）を削除し、上限の下でビルドする</td><td>項目 6(a)（残った、または破損した Turbopack キャッシュ）の検証。10/6 のコールドビルドは成功していた。合格したら、ビルド前に Turbopack キャッシュを削除するか、無効にする（ステップ 2）。</td><td><span class="badge b-assume">要テスト</span></td></tr>
+            <tr><td>2</td><td><b>設定のみ：</b><code>experimental.turbopackFileSystemCacheForBuild: false</code>、さらに <code>turbopackSourceMaps: false</code> と <code>turbopackInputSourceMaps: false</code>（必要な場合のみ <code>turbopackMinify: false</code>）</td><td>ディスクキャッシュとソースマップをビルドのメモリから外す。これらのオプションはすべて導入済みの Next.js 16.3.2 に存在し、ディスクキャッシュはビルドでも 16.3.0 から既定で有効。アプリのコード変更は不要。</td><td><span class="badge b-assume">要テスト</span></td></tr>
+            <tr><td>3</td><td><b>既存の STAGING 向け制限を有効化：</b>STAGING の <code>.env.production.local</code> に <code>VIECOI_NEXT_APP_ENV=dev</code> を設定する</td><td>静的ページ生成のワーカーが 3 から 1 になり、後続の段階が楽になる。安全：この変数は <code>next.config.ts</code> だけが読む。</td><td><span class="badge b-verified">安全</span> <span class="badge b-assume">効果は要テスト</span></td></tr>
+            <tr><td>4</td><td><b>インストール内容の比較：</b>サーバーにインストールされているバージョン（<code>npm ls next</code>、ネイティブバイナリ）と、<code>.env.production.local</code> 全体を、ローカルの環境と比較する</td><td>項目 6(c)・6(d) の検証。</td><td><span class="badge b-assume">要テスト</span></td></tr>
+            <tr><td>5</td><td><b>トレース問題の修正</b>（優先度低）：ブランチ上で 3 か所の <code>fs.readFile</code> に <code>/*turbopackIgnore: true*/</code> を付ける</td><td>「プロジェクト全体がトレースされる」警告を解消する。効果は不確実（項目 7 は弱まっている）。</td><td><span class="badge b-assume">要テスト</span></td></tr>
+            <tr><td>6</td><td><b>ビルド中にメモリを空ける：</b>重要でないワーカーと、別ポートに残っている Next.js プロセスを一時停止する</td><td>約 1〜1.5 GiB の余裕。単独では不十分。これらは別アプリのサービスなので、それぞれ担当者の承認が必要。</td><td><span class="badge b-assume">部分的</span></td></tr>
+            <tr><td>7</td><td><b>容量の確保：</b>ステップ 1〜5 を適用しても約 4 GiB を超える場合は、RAM を増設するか、CI でビルドして成果物をサーバーへ配置する</td><td>正常なコンパイルは約 3 GiB で、後続の段階（TypeScript、ページ収集）は未計測のため、5.8 GiB のサーバーでは余裕が薄い。</td><td><span class="badge b-assume">推測</span></td></tr>
+            <tr><td>–</td><td><b>Turbopack が動くまでの代替策：</b><code>--webpack</code> を使い続け、ビルドはデプロイスクリプト経由で 1 つずつ実行する</td><td>動作する（11/26）が、メモリが逼迫している間は約 39 分かかる。</td><td><span class="badge b-verified">動作確認済み</span></td></tr>
+            <tr><td>–</td><td><b>非推奨：</b>スワップの追加</td><td>どの停止時もスワップは使い切られており、増やしてもスラッシングが長引くだけ。</td><td><span class="badge b-verified">理由による判断</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="card">
+        <h3>ステップ 0 のコマンド</h3>
+        <p><code>sudo systemd-run --scope -p MemoryMax=3800M -p MemorySwapMax=0 -- /usr/bin/time -v npm run build</code></p>
+        <p class="section-note">STAGING アプリのディレクトリで実行します。<code>time -v</code> は、ビルドの終了時または停止時にピークメモリ（最大常駐セットサイズ）を表示します。</p>
+      </div>
+    </section>
+
+    <section id="expectation">
+      <h2>期待する結果</h2>
+      <div class="rules">
+        <ul>
+          <li><b>STAGING で Turbopack が動く：</b>既定の <code>next build</code> が OOM キラーに止められずに完了し、<code>--webpack</code> が不要になる。</li>
+          <li><b>高速：</b>合計で数分。目安は 10/6 のサーバービルド（最初のログで約 100 秒）とローカルのコンパイル 17〜33 秒。これらは目標であり、約束ではありません。</li>
+          <li><b>影響を封じ込める：</b>暴走したビルドはメモリ上限の中にとどまり、他のサービスや STAGING アプリを巻き込まない。同時に走るビルドは 1 つだけにする。</li>
+          <li><b>安全：</b>ビルドが失敗または停止しても、STAGING サイトが動くビルドを失わない。</li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="scope">
+      <h2>対象範囲</h2>
+      <p class="section-note">ドラフトです。チケット担当者と確認して確定します。</p>
+      <div class="card">
+        <h3>対象</h3>
+        <p>STAGING サーバーの Next.js ビルド：Next.js リポジトリ内でビルドメモリに影響する設定とコード（<code>next.config.ts</code>、<code>stg-next.config.ts</code>、3 つの <code>salary-tools</code> ルート）、デプロイスクリプトとその単一ビルドロック・メモリ上限、<code>.next/cache</code> の運用方針、STAGING のビルド関連の環境変数、サーバーのメモリ容量。</p>
+        <h3>対象外</h3>
+        <p>本番環境、同じサーバー上の他のアプリへの変更（担当者が判断）、ステップ 6 の一時停止を除く PHP-FPM・キューワーカーのチューニング、STAGING の API。</p>
+      </div>
+    </section>
+
+    <section id="open-items">
+      <h2>未解決事項・注意点</h2>
+      <div class="callout stale"><span class="dot">✗</span><p><span class="badge b-stale">現在のリスク</span> 15:32 時点で、STAGING アプリの <code>.next</code> には <code>BUILD_ID</code> がなく、<code>server</code> と <code>static</code> もほぼ空でした（15:06 のビルドで書き換えられたため）。稼働中のアプリはメモリ上のデータで動いていますが、ビルドが成功する前に再起動すると起動できません。</p></div>
+      <div class="callout assume"><span class="dot">⚠</span><p><span class="badge b-assume">注意</span> ローカル再現は Windows 上で、各ケース 1 回、ダミーのキャッシュファイルを使い、「Compiled successfully」までしか実行していません。コードに問題がないことは示せますが、サーバーで何が違うのかは示せません。後続の段階（TypeScript、ページ収集、トレース）は、どこでも計測していません。</p></div>
+      <div class="callout assume"><span class="dot">⚠</span><p><span class="badge b-assume">注意</span> サーバー上の Turbopack ビルドのピークメモリの数値はなく、11/27 の停止についてもビルドログが残っていません（数値はカーネル記録によるもの）。</p></div>
+      <div class="callout assume"><span class="dot">⚠</span><p><span class="badge b-assume">注意</span> STAGING の PM2 プロセスの再起動回数は 9,972 回ですが、22 時間連続稼働していて不安定な再起動はありません。このカウンターの意味は不明です。また、稼働中の STAGING サーバーは <code>MaxListenersExceededWarning</code>（Gzip）を繰り返し出力しています。</p></div>
+      <div class="callout"><span class="dot">○</span><p><span class="badge b-open">未解決</span> 次の作業：サーバーでステップ 0〜2 を実行して各ピークメモリを記録する。サーバーにインストールされたパッケージと環境をローカルと比較する（ステップ 4）。その後、ビルドの後続段階を計測する。</p></div>
+    </section>
+
+    <footer>
+      2026-11-27 に実施した STAGING サーバーの読み取り専用スキャン 2 回（08:36 と 15:32、スクリプト <code>wct-tools/scripts/scan-staging-memory.sh</code>、レポートは <code>wct-tools/audit/scanning/</code>）、そこで取得したビルドログとカーネルの OOM 記録、Next.js リポジトリの使い捨てクローンでのローカルビルド実験（リポジトリとサーバーには何も変更を加えていません）、<code>viecoi_nextjs/next.config.ts</code>、<code>stg-next.config.ts</code>、3 つの <code>salary-tools</code> ルートファイル、パッケージに同梱された Next.js 16.3.2 のオプション仕様をもとに作成しました。サーバー名・アドレス・認証情報は意図的に記載していません。バッジは主張ごとの検証状況を示します — 緑 = データで確定、黄 = 仮説または推測、赤 = 現在のリスク、紫 = 未解決。
+    </footer>
+  </main>
+</div>
+
+<script>
+document.querySelectorAll('.nav a').forEach(a=>{
+  a.addEventListener('click',()=>{
+    document.querySelectorAll('.nav a').forEach(x=>x.classList.remove('active'));
+    a.classList.add('active');
+  });
+});
+</script>
+</body>
+</html>

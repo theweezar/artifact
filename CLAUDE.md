@@ -12,7 +12,7 @@ main.css                   shared design system for all article pages (see below
   <article>[-lang].html    the article; no page-local CSS
 ```
 
-Current articles: `quy-tac-bai-viet-vio-4028` (vi), `viecoi-cache-framework` (en). Content is mostly Vietnamese/English notes about the Viecoi codebase (`viecoi-v3-api`, `viecoi_nextjs`).
+Current articles: `quy-tac-bai-viet-vio-4028` (vi), `viecoi-cache-framework` (en), `staging-nextjs-build-oom-vio-4353` (en, ja). Content is mostly Vietnamese/English notes about the Viecoi codebase (`viecoi-v3-api`, `viecoi_nextjs`) and its infrastructure.
 
 ## Conventions
 

@@ -11,7 +11,7 @@ A static snapshot of Claude artifacts, exported as plain HTML files.
 | `main.css` | Shared design system (tokens, nav + main layout, components) — link as `../main.css` from every article page |
 | `<article>/<article>[-lang].html` | The article itself; no page-local CSS |
 
-Articles: `quy-tac-bai-viet-vio-4028`, `viecoi-cache-framework`.
+Articles: `quy-tac-bai-viet-vio-4028`, `viecoi-cache-framework`, `staging-nextjs-build-oom-vio-4353`.
 
 ## Note
 
