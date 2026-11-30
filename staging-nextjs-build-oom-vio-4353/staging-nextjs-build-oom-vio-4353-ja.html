@@ -14,7 +14,7 @@
     <div class="nav-brand">
       <div class="nav-brand-label">VIO-4353</div>
       <div class="nav-brand-title">STAGING の Next.js<br>ビルド OOM</div>
-      <div class="nav-brand-sub"><time datetime="2026-11-27T16:03:00+07:00">作成: 2026-11-27 16:03</time><time datetime="2026-11-30T09:52:00+07:00">更新: 2026-11-30 09:52</time></div>
+      <div class="nav-brand-sub"><time datetime="2026-11-27T16:03:00+07:00">作成: 2026-11-27 16:03</time><time datetime="2026-11-30T14:45:00+07:00">更新: 2026-11-30 14:45</time></div>
     </div>
     <a href="#overview">概要</a>
     <div class="nav-section-label">調査</div>
@@ -183,12 +183,13 @@
           <tbody>
             <tr><td>0</td><td><b>すべてのビルドにメモリ上限を設ける：</b>swap なし・3800 MB 上限の systemd スコープ内でビルドを実行する（コマンドは表の下）。上限は RAM 5.8 GiB からアイドル時の他サービス約 1.8 GiB を引いた値。項目 15 のデータバッチ実行中は他サービスが約 3.2 GiB を使うため、上限は実際のベースラインに合わせる必要がある</td><td>暴走したビルドは 7 分以上サーバーをスラッシングさせてアプリをスワップに追い出す代わりに、数秒で自分だけが停止する。各試行のピークメモリも記録できる。</td><td><span class="badge gray">両方のアプリ</span> 各アプリ自身のビルドコマンドを包む</td><td><span class="badge b-assume">提案</span></td></tr>
             <tr><td>1</td><td><b>クリーンビルド：</b><code>.next</code>（<code>.next/cache/turbopack</code> を含む）を削除し、上限の下でビルドする</td><td>項目 6(a)（残った、または破損した Turbopack キャッシュ）の検証。10/6 のコールドビルドは成功していた。合格したら、ビルド前に Turbopack キャッシュを削除するか、無効にする（ステップ 2）。Kohei アプリは、まずビルドがすでに新しいリリースフォルダから始まっているかを確認する。成功していれば、無料の比較材料になる。</td><td><span class="badge gray">アプリごと</span> それぞれ独自の <code>.next</code></td><td><span class="badge b-assume">要テスト</span></td></tr>
-            <tr><td>2</td><td><b>設定のみ：</b><code>experimental.turbopackFileSystemCacheForBuild: false</code>、さらに <code>turbopackSourceMaps: false</code> と <code>turbopackInputSourceMaps: false</code>（必要な場合のみ <code>turbopackMinify: false</code>）</td><td>ディスクキャッシュとソースマップをビルドのメモリから外す。これらのオプションはすべて導入済みの Next.js 16.3.2 に存在し、ディスクキャッシュはビルドでも 16.3.0 から既定で有効。アプリのコード変更は不要。</td><td><span class="badge gray">ブランチごと</span> 両方にマージするか、環境変数で切り替える</td><td><span class="badge b-assume">要テスト</span></td></tr>
-            <tr><td>3</td><td><b>既存の STAGING 向け制限を有効化：</b>アプリの <code>.env.production.local</code> に <code>VIECOI_NEXT_APP_ENV=dev</code> を設定する</td><td>静的ページ生成のワーカーが 3 から 1 になり、後続の段階が楽になる。安全：この変数は <code>next.config.ts</code> だけが読む。</td><td><span class="badge gray">アプリごと</span> 各アプリの環境ファイル</td><td><span class="badge b-verified">安全</span> <span class="badge b-assume">効果は要テスト</span></td></tr>
+            <tr><td>2</td><td><b>設定のみ：</b><code>experimental.turbopackFileSystemCacheForBuild: false</code>、さらに <code>turbopackSourceMaps: false</code> と <code>turbopackInputSourceMaps: false</code>（必要な場合のみ <code>turbopackMinify: false</code>）</td><td>ディスクキャッシュとソースマップをビルドのメモリから外す。これらのオプションはすべて導入済みの Next.js 16.3.2 に存在し、ディスクキャッシュはビルドでも 16.3.0 から既定で有効。アプリのコード変更は不要。<b>コードは準備済み</b>（ブランチ <code>feature/VIO-4353-main</code>）：<code>stg-next.config.ts</code> の <code>withLeanTurbopackBuild()</code> を、アプリの <code>.env.production.local</code> の <code>VIECOI_TURBOPACK_LEAN_BUILD=true</code> で有効にする。ステップ 3 とは独立しており、既定では無効。ローカル確認：既定の <code>next build</code>（Turbopack）がオプションを受け付け、24.3 秒でコンパイルできた。メモリ削減効果は未計測。</td><td><span class="badge gray">ブランチごと</span> 両方にマージ。アプリごとに環境変数で有効化</td><td><span class="badge b-assume">コード準備済み</span> <span class="badge b-assume">効果は要テスト</span></td></tr>
+            <tr><td>3</td><td><b>既存の STAGING 向け制限を有効化：</b>アプリの <code>.env.production.local</code> に <code>VIECOI_NEXT_APP_ENV=dev</code> を設定する</td><td>静的ページ生成のワーカー数が減り（<code>cpus</code>、<code>VIECOI_STG_BUILD_CPUS</code> から。既定 2）、ワーカーごとの同時レンダリングが 8 から 2 になって、後続の段階が楽になる。Turbopack で効果があるのは <code>cpus</code> と <code>staticGenerationMaxConcurrency</code> だけ：<code>memoryBasedWorkersCount</code> と <code>staticGenerationMinPagesPerWorker</code> は、<code>cpus</code> を設定すると不要になるため削除した。OOM が起きるのは静的ページ生成ではなくコンパイル段階。安全：この変数は <code>next.config.ts</code> だけが読む。</td><td><span class="badge gray">アプリごと</span> 各アプリの環境ファイル</td><td><span class="badge b-verified">安全</span> <span class="badge b-assume">効果は要テスト</span></td></tr>
             <tr><td>4</td><td><b>インストール内容の比較：</b>サーバーにインストールされているバージョン（<code>npm ls next</code>、ネイティブバイナリ）と、<code>.env.production.local</code> 全体を、ローカルの環境と比較する</td><td>項目 6(c)・6(d) の検証。</td><td><span class="badge gray">アプリごと</span></td><td><span class="badge b-assume">要テスト</span></td></tr>
-            <tr><td>5</td><td><b>トレース問題の修正</b>（優先度低）：ブランチ上で 3 か所の <code>fs.readFile</code> に <code>/*turbopackIgnore: true*/</code> を付ける</td><td>「プロジェクト全体がトレースされる」警告を解消する。効果は不確実（項目 7 は弱まっている）。</td><td><span class="badge gray">共有コード</span> 両方のブランチにマージ</td><td><span class="badge b-assume">要テスト</span></td></tr>
+            <tr><td>5</td><td><b>トレース問題の修正</b>（優先度低）：ブランチ上で 3 か所の <code>fs.readFile</code> に <code>/*turbopackIgnore: true*/</code> を付ける</td><td>「プロジェクト全体がトレースされる」警告を解消する。効果は不確実（項目 7 は弱まっている）。ブランチ <code>feature/VIO-4353-main</code> で<b>実施済み</b>（パスは <code>resolveToolPath()</code> で既に制限済み）。ローカル確認：警告は出なくなり、ビルドは成功した。</td><td><span class="badge gray">共有コード</span> 両方のブランチにマージ</td><td><span class="badge b-verified">実施済み・ローカルで警告解消</span> <span class="badge b-assume">メモリ効果は要テスト</span></td></tr>
             <tr><td>6</td><td><b>定期ジョブのスケジュールを見直して更新する</b>（cron と systemd タイマー）：業務上可能な範囲で毎分ジョブの頻度を下げ（例：5 分ごと）、重いジョブ（キャッシュ事前計算、隔週のバックアップ、項目 15 のデータバッチ）を、普段ビルドが行われる時間帯から外す。すべてのジョブとワークフローはそのまま維持する：停止も削除もしない。</td><td>ジョブの動作を変えずに、ビルド中のバックグラウンド負荷を減らす。効果は未計測。ジョブは STAGING アプリ、Kohei アプリ、プラットフォームのそれぞれに属するため、各担当者が自分のスケジュールを確認して承認する。同じ見直しの中で、どのワークフローにも属さない残り物（使われていない開発サーバー、別ポートの Next.js プロセス、古い監視ループ、項目 14 の孤立した Next.js インスタンス）も整理できる。</td><td><span class="badge gray">サーバー全体</span> 担当者によるレビュー</td><td><span class="badge b-assume">提案</span></td></tr>
-            <tr><td>7</td><td><b>容量の確保：</b>ステップ 1〜5 を適用しても約 4 GiB を超える場合は、RAM を増設するか、CI でビルドして成果物をサーバーへ配置する</td><td>正常なコンパイルは約 3 GiB で、後続の段階（TypeScript、ページ収集）は未計測のため、5.8 GiB のサーバーでは余裕が薄い。</td><td><span class="badge gray">サーバー全体</span></td><td><span class="badge b-assume">推測</span></td></tr>
+            <tr><td>7</td><td><b>容量の確保：</b>ステップ 1〜5 を適用しても約 4 GiB を超える場合は、RAM を増設するか、下の最終代替策（Bitbucket Pipelines でビルド）を使う</td><td>正常なコンパイルは約 3 GiB で、後続の段階（TypeScript、ページ収集）は未計測のため、5.8 GiB のサーバーでは余裕が薄い。</td><td><span class="badge gray">サーバー全体</span></td><td><span class="badge b-assume">推測</span></td></tr>
+            <tr><td>–</td><td><b>最終代替策（ステップ 0〜5 でビルドが収まらない場合に強く推奨）：</b>Bitbucket Pipelines でビルドし、ビルド済みの <code>.next</code> をサーバーへ配置する（詳細は表の下）</td><td>サーバーで <code>next build</code> を実行しないため、サーバー上で OOM キラーに止められない。Turbopack は約 3 GiB で動くため、一般的な CI ランナーで足りる。根本原因の説明にはならず、未解決のまま残る。</td><td><span class="badge gray">アプリごと</span> ブランチごとに 1 パイプライン</td><td><span class="badge b-assume">提案</span></td></tr>
             <tr><td>–</td><td><b>Turbopack が動くまでの代替策：</b><code>--webpack</code> を使い続ける</td><td>動作する（11/26）が、メモリが逼迫している間は約 39 分かかる。</td><td><span class="badge gray">アプリごと</span></td><td><span class="badge b-verified">動作確認済み</span></td></tr>
             <tr><td>–</td><td><b>非推奨：</b>スワップの追加</td><td>どの停止時もスワップは使い切られており、増やしてもスラッシングが長引くだけ。</td><td><span class="badge gray">サーバー全体</span></td><td><span class="badge b-verified">理由による判断</span></td></tr>
           </tbody>
@@ -198,6 +199,22 @@
         <h3>ステップ 0 のコマンド</h3>
         <p><code>sudo systemd-run --scope -p MemoryMax=3800M -p MemorySwapMax=0 -- /usr/bin/time -v npm run build</code></p>
         <p class="section-note">アプリのディレクトリで実行します。<code>time -v</code> は、ビルドの終了時または停止時にピークメモリ（最大常駐セットサイズ）を表示します。</p>
+      </div>
+      <div class="card">
+        <h3>最終代替策：Bitbucket Pipelines でビルドする（最後の手段として強く推奨）</h3>
+        <p class="section-note">ステップ 0〜5 でビルドがサーバーに収まらない場合、または根本原因の特定より、数分で終わる安定したデプロイを優先する場合に使います。上のステップの代わりではなく、それらを理解したうえでの代替策です。</p>
+        <div class="rules">
+          <ul>
+            <li><b>トリガー：</b><code>staging</code> ブランチ用と、Kohei アプリ用に Kohei ブランチ用のパイプラインを用意します。アプリごとに専用のビルドと env ファイルを使います。</li>
+            <li><b>ビルド：</b>Linux x64 の <code>node:20</code> イメージで、<code>npm ci</code>、<code>npm run prebuild</code>、既定の Turbopack <code>next build</code> を実行します。prebuild は、git 管理外の CSS と TS ファイルを生成するため必須です。</li>
+            <li><b>env（案 A）：</b>ビルド前に、パイプラインがアプリの <code>.env.production.local</code> を SSH でサーバーからコピーします。サーバー上のファイルが唯一の正となるため、同期すべき 2 つ目のコピーはありません。ビルド時の値（<code>NEXT_PUBLIC_*</code> と、<code>next.config.ts</code> が読む <code>VIECOI_*</code> のスイッチ）はビルド中に <code>.next</code> へ埋め込まれます。どのキーがビルド時で、どれが実行時かは、リポジトリで確認が必要です。</li>
+            <li><b>パッケージ：</b><code>.next</code> を <code>package.json</code> とロックファイルと一緒にアーカイブします（または <code>output: 'standalone'</code> のバンドル）。<code>.env*</code> は必ず除外します。ビルドに使ったコミット SHA と env ファイルの SHA-256 をパッケージ内に記録します。</li>
+            <li><b>転送：</b>Bitbucket のリポジトリ設定に保存した鍵で、アーカイブを SSH でアップロードします。</li>
+            <li><b>サーバーでのデプロイ：</b><code>deploy-nextjs.sh</code> の新しいモード（例：<code>-P &lt;archive&gt;</code>）で <code>npm run build</code> を省略します。<code>git pull --ff-only</code> は維持し、パッケージの SHA が <code>HEAD</code> と異なる場合、または env の SHA-256 がサーバー上の現在のファイルと異なる場合は中止します。その後 <code>.next</code> を置き換え、<code>pm2 restart --update-env</code> を実行します。検査に失敗しても、現在のビルドには触れません。</li>
+            <li><b>ルール：</b>env ファイルの内容をパイプラインのログに出力しません。デプロイは固定のブランチからのみ実行し、プルリクエストからは実行しません。ランナーとサーバーは同じ OS 系統と Node のメジャーバージョンにします（ネイティブモジュールはプラットフォーム依存のため）。</li>
+          </ul>
+        </div>
+        <p class="section-note">コスト：Bitbucket パイプライン 1 本、env ファイルを読める SSH 鍵、デプロイスクリプトへのオプション 1 つの追加。サーバーの実行時メモリは引き続き逼迫している（負荷時に約 3.2 GiB 使用）ため、ステップ 3 と 6 も実施する価値があります。</p>
       </div>
     </section>
 
