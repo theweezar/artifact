@@ -14,7 +14,7 @@
     <div class="nav-brand">
       <div class="nav-brand-label">VIO-4353</div>
       <div class="nav-brand-title">STAGING の Next.js<br>ビルド OOM</div>
-      <div class="nav-brand-sub"><time datetime="2026-11-27T16:03:00+07:00">作成: 2026-11-27 16:03</time><time datetime="2026-11-30T14:45:00+07:00">更新: 2026-11-30 14:45</time></div>
+      <div class="nav-brand-sub"><time datetime="2026-11-27T16:03:00+07:00">作成: 2026-11-27 16:03</time><time datetime="2026-11-30T16:00:00+07:00">更新: 2026-11-30 16:00</time></div>
     </div>
     <a href="#overview">概要</a>
     <div class="nav-section-label">調査</div>
@@ -189,7 +189,7 @@
             <tr><td>5</td><td><b>トレース問題の修正</b>（優先度低）：ブランチ上で 3 か所の <code>fs.readFile</code> に <code>/*turbopackIgnore: true*/</code> を付ける</td><td>「プロジェクト全体がトレースされる」警告を解消する。効果は不確実（項目 7 は弱まっている）。ブランチ <code>feature/VIO-4353-main</code> で<b>実施済み</b>（パスは <code>resolveToolPath()</code> で既に制限済み）。ローカル確認：警告は出なくなり、ビルドは成功した。</td><td><span class="badge gray">共有コード</span> 両方のブランチにマージ</td><td><span class="badge b-verified">実施済み・ローカルで警告解消</span> <span class="badge b-assume">メモリ効果は要テスト</span></td></tr>
             <tr><td>6</td><td><b>定期ジョブのスケジュールを見直して更新する</b>（cron と systemd タイマー）：業務上可能な範囲で毎分ジョブの頻度を下げ（例：5 分ごと）、重いジョブ（キャッシュ事前計算、隔週のバックアップ、項目 15 のデータバッチ）を、普段ビルドが行われる時間帯から外す。すべてのジョブとワークフローはそのまま維持する：停止も削除もしない。</td><td>ジョブの動作を変えずに、ビルド中のバックグラウンド負荷を減らす。効果は未計測。ジョブは STAGING アプリ、Kohei アプリ、プラットフォームのそれぞれに属するため、各担当者が自分のスケジュールを確認して承認する。同じ見直しの中で、どのワークフローにも属さない残り物（使われていない開発サーバー、別ポートの Next.js プロセス、古い監視ループ、項目 14 の孤立した Next.js インスタンス）も整理できる。</td><td><span class="badge gray">サーバー全体</span> 担当者によるレビュー</td><td><span class="badge b-assume">提案</span></td></tr>
             <tr><td>7</td><td><b>容量の確保：</b>ステップ 1〜5 を適用しても約 4 GiB を超える場合は、RAM を増設するか、下の最終代替策（Bitbucket Pipelines でビルド）を使う</td><td>正常なコンパイルは約 3 GiB で、後続の段階（TypeScript、ページ収集）は未計測のため、5.8 GiB のサーバーでは余裕が薄い。</td><td><span class="badge gray">サーバー全体</span></td><td><span class="badge b-assume">推測</span></td></tr>
-            <tr><td>–</td><td><b>最終代替策（ステップ 0〜5 でビルドが収まらない場合に強く推奨）：</b>Bitbucket Pipelines でビルドし、ビルド済みの <code>.next</code> をサーバーへ配置する（詳細は表の下）</td><td>サーバーで <code>next build</code> を実行しないため、サーバー上で OOM キラーに止められない。Turbopack は約 3 GiB で動くため、一般的な CI ランナーで足りる。根本原因の説明にはならず、未解決のまま残る。</td><td><span class="badge gray">アプリごと</span> ブランチごとに 1 パイプライン</td><td><span class="badge b-assume">提案</span></td></tr>
+            <tr><td>–</td><td><b>最終代替策（ステップ 0〜5 でビルドが収まらない場合に強く推奨）：</b>Bitbucket Pipelines でビルドし、ビルド済みの <code>.next</code> を専用の git ブランチ経由でサーバーが取得する（詳細は表の下）</td><td>サーバーで <code>next build</code> を実行しないため、サーバー上で OOM キラーに止められない。Turbopack は約 3 GiB で動くため、一般的な CI ランナーで足りる。根本原因の説明にはならず、未解決のまま残る。</td><td><span class="badge gray">アプリごと</span> ブランチごとに 1 パイプライン</td><td><span class="badge b-assume">コード準備済み・未実行</span></td></tr>
             <tr><td>–</td><td><b>Turbopack が動くまでの代替策：</b><code>--webpack</code> を使い続ける</td><td>動作する（11/26）が、メモリが逼迫している間は約 39 分かかる。</td><td><span class="badge gray">アプリごと</span></td><td><span class="badge b-verified">動作確認済み</span></td></tr>
             <tr><td>–</td><td><b>非推奨：</b>スワップの追加</td><td>どの停止時もスワップは使い切られており、増やしてもスラッシングが長引くだけ。</td><td><span class="badge gray">サーバー全体</span></td><td><span class="badge b-verified">理由による判断</span></td></tr>
           </tbody>
@@ -205,16 +205,17 @@
         <p class="section-note">ステップ 0〜5 でビルドがサーバーに収まらない場合、または根本原因の特定より、数分で終わる安定したデプロイを優先する場合に使います。上のステップの代わりではなく、それらを理解したうえでの代替策です。</p>
         <div class="rules">
           <ul>
-            <li><b>トリガー：</b><code>staging</code> ブランチ用と、Kohei アプリ用に Kohei ブランチ用のパイプラインを用意します。アプリごとに専用のビルドと env ファイルを使います。</li>
-            <li><b>ビルド：</b>Linux x64 の <code>node:20</code> イメージで、<code>npm ci</code>、<code>npm run prebuild</code>、既定の Turbopack <code>next build</code> を実行します。prebuild は、git 管理外の CSS と TS ファイルを生成するため必須です。</li>
-            <li><b>env（案 A）：</b>ビルド前に、パイプラインがアプリの <code>.env.production.local</code> を SSH でサーバーからコピーします。サーバー上のファイルが唯一の正となるため、同期すべき 2 つ目のコピーはありません。ビルド時の値（<code>NEXT_PUBLIC_*</code> と、<code>next.config.ts</code> が読む <code>VIECOI_*</code> のスイッチ）はビルド中に <code>.next</code> へ埋め込まれます。どのキーがビルド時で、どれが実行時かは、リポジトリで確認が必要です。</li>
-            <li><b>パッケージ：</b><code>.next</code> を <code>package.json</code> とロックファイルと一緒にアーカイブします（または <code>output: 'standalone'</code> のバンドル）。<code>.env*</code> は必ず除外します。ビルドに使ったコミット SHA と env ファイルの SHA-256 をパッケージ内に記録します。</li>
-            <li><b>転送：</b>Bitbucket のリポジトリ設定に保存した鍵で、アーカイブを SSH でアップロードします。</li>
-            <li><b>サーバーでのデプロイ：</b><code>deploy-nextjs.sh</code> の新しいモード（例：<code>-P &lt;archive&gt;</code>）で <code>npm run build</code> を省略します。<code>git pull --ff-only</code> は維持し、パッケージの SHA が <code>HEAD</code> と異なる場合、または env の SHA-256 がサーバー上の現在のファイルと異なる場合は中止します。その後 <code>.next</code> を置き換え、<code>pm2 restart --update-env</code> を実行します。検査に失敗しても、現在のビルドには触れません。</li>
-            <li><b>ルール：</b>env ファイルの内容をパイプラインのログに出力しません。デプロイは固定のブランチからのみ実行し、プルリクエストからは実行しません。ランナーとサーバーは同じ OS 系統と Node のメジャーバージョンにします（ネイティブモジュールはプラットフォーム依存のため）。</li>
+            <li><b>サーバーが取得する理由：</b>STAGING サーバーはプライベートネットワーク内（VPN 経由でのみ到達可能）にあるため、クラウド上のパイプラインから接続できません。パイプラインは Bitbucket へ push するだけで、サーバーが通常の git アクセスで Bitbucket から pull します。サーバーに追加する認証情報はありません。</li>
+            <li><b>トリガー：</b><code>staging</code> ブランチのパイプライン（アプリのリポジトリの <code>bitbucket-pipelines.yml</code>）。<code>staging</code> はソースブランチのままで、書き込みは行いません。Kohei アプリには専用のパイプラインとブランチが必要です。</li>
+            <li><b>env ファイル：</b>暗号化したコピーをコミットします（<code>deploy/env/staging.env.gpg</code>、ソルトと反復付き鍵導出の GnuPG AES-256、<code>scripts/env-crypt.sh</code> で作成）。パイプラインは、Secured なデプロイ変数に保存した長いランダムなパスフレーズで復号し、そのファイルでビルドし、最後に削除します。パッケージには含めません。ビルド時の値（<code>NEXT_PUBLIC_*</code> と、<code>next.config.ts</code> が読む <code>VIECOI_*</code> のスイッチ）は <code>.next</code> に埋め込まれます。どのキーがビルド時で、どれが実行時かは、リポジトリで確認が必要です。</li>
+            <li><b>ビルド：</b>8 GB の Linux x64 <code>node:20</code> イメージで <code>npm ci</code> と <code>npm run build</code>（先に <code>prebuild</code> が走り、その後に既定の Turbopack <code>next build</code>）を実行します。</li>
+            <li><b>パッケージと公開：</b><code>release.tar.gz</code> には <code>.next</code>（キャッシュを除く）と <code>release.json</code>（コミット SHA、env ファイルの SHA-256、Node バージョン）が入ります。パイプラインはこの 1 ファイルを、1 コミットだけのブランチ <code>staging-build</code> に強制 push します。履歴は溜まらず、ファイル名も変わりません。</li>
+            <li><b>サーバーでのデプロイ：</b><code>deploy-nextjs.sh stg --prebuilt</code> は <code>git pull --ff-only</code> を維持し、<code>staging-build</code> を一時フォルダーへ clone し（アプリの <code>.git</code> には何も溜まりません）、展開して次を確認します：コミットが <code>HEAD</code> と一致、env のハッシュがサーバーの <code>.env.production.local</code> と一致、Node のメジャーバージョンが一致。確認後にのみ <code>.next</code> を置き換え（古いものは <code>.next.old</code> として保持）、<code>pm2 restart --update-env</code> を実行します。検査に失敗しても、現在のビルドには触れません。最新コミットのパイプラインが未完了の場合は、分かりやすいメッセージで停止します。</li>
+            <li><b>変数：</b>Bitbucket に <code>BB_PUSH_TOKEN</code>（Repositories: Write スコープのリポジトリアクセストークン）と <code>ENV_DECRYPT_PASSPHRASE</code>（どちらも Secured）。サーバーに新しく追加するものはありません。サーバーの <code>.env.production.local</code> は復号したファイルと同一に保つ必要があり、異なると env 検査でデプロイが拒否されます。</li>
+            <li><b>ルール：</b>env ファイルの内容をパイプラインのログに出力しません。固定のブランチからのみ実行し、プルリクエストからは実行しません。ランナーとサーバーは同じ OS 系統と Node のメジャーバージョンにします（ネイティブモジュールはプラットフォーム依存のため）。</li>
           </ul>
         </div>
-        <p class="section-note">コスト：Bitbucket パイプライン 1 本、env ファイルを読める SSH 鍵、デプロイスクリプトへのオプション 1 つの追加。サーバーの実行時メモリは引き続き逼迫している（負荷時に約 3.2 GiB 使用）ため、ステップ 3 と 6 も実施する価値があります。</p>
+        <p class="section-note">コスト：Bitbucket パイプライン 1 本、リポジトリ内の暗号化ファイル 1 つ、アクセストークン 1 つ、デプロイスクリプトへのオプション 1 つの追加。ここまでで確認済み：暗号化と復号の往復、およびデプロイ側の検査（オフラインテスト）。パイプライン本体と Bitbucket への push は未実行です。強制 push で残った古いパッケージは Bitbucket がクリーンアップするまで消えないため、リポジトリのサイズに注意してください。サーバーの実行時メモリは引き続き逼迫している（負荷時に約 3.2 GiB 使用）ため、ステップ 3 と 6 も実施する価値があります。</p>
       </div>
     </section>
 
