@@ -14,7 +14,7 @@
     <div class="nav-brand">
       <div class="nav-brand-label">VIO-4353</div>
       <div class="nav-brand-title">STAGING の Next.js<br>ビルド OOM</div>
-      <div class="nav-brand-sub"><time datetime="2026-11-27T16:03:00+07:00">作成: 2026-11-27 16:03</time><time datetime="2026-11-30T08:48:00+07:00">更新: 2026-11-30 08:48</time></div>
+      <div class="nav-brand-sub"><time datetime="2026-11-27T16:03:00+07:00">作成: 2026-11-27 16:03</time><time datetime="2026-11-30T09:52:00+07:00">更新: 2026-11-30 09:52</time></div>
     </div>
     <a href="#overview">概要</a>
     <div class="nav-section-label">調査</div>
@@ -96,6 +96,30 @@
       <h3>最後の停止前後のリソース履歴（sysstat）</h3>
       <div class="callout verified"><span class="dot">✓</span><p><span class="badge b-verified">確認済み</span> 15:10 の時点でスワップは 100% 使用、利用可能メモリは約 92 MiB、ページキャッシュは約 25 MiB でした。その後 10 分間、カーネルは毎秒約 10 万ページのメモリ走査を行い、ディスクから毎秒約 534 MiB を読み戻しました。稼働中の STAGING アプリもスワップに追い出され、常駐サイズは約 470 MB から約 40 MB に減り、約 530 MB がスワップに載っていました。</p></div>
 
+      <h3>2026-11-30 のライブ確認（9:23 ごろ）</h3>
+      <p class="section-note">負荷がかかっている最中にサーバーで実行した <code>ps aux</code>、<code>pm2 ls</code>、および <code>/proc</code> と <code>ss</code> の確認結果です。</p>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>next-server の PID</th><th>実行元フォルダ</th><th>ポート</th><th>常駐メモリ</th><th>管理元</th></tr></thead>
+          <tbody>
+            <tr><td>2414175</td><td>STAGING アプリのフォルダ</td><td>3110</td><td>547 MiB</td><td>PM2（<code>npm</code> ラッパー PID 2414163 経由）</td></tr>
+            <tr><td>2914785</td><td>Kohei アプリのフォルダ</td><td>3111</td><td>625 MiB</td><td>PM2（<code>npm</code> ラッパー PID 2914757 経由）</td></tr>
+            <tr><td>2910780</td><td>VIO-4361 用の Kohei リリースフォルダ（<b>削除済み</b>）</td><td>3113</td><td>308 MiB</td><td><span class="gated">なし：<code>pm2 ls</code> に表示されない</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>ほかに動いていたもの</th><th>数</th><th>常駐メモリ</th><th>備考</th></tr></thead>
+          <tbody>
+            <tr><td><code>autorun:data update_data IntroduceJobsFromCandidate</code>（PHP）</td><td>5 並列</td><td>734 MiB</td><td>各 35〜76% の CPU</td></tr>
+            <tr><td>キューワーカー</td><td>2</td><td>272 MiB</td><td></td></tr>
+            <tr><td><code>cache-invalidation:process</code> ワーカー</td><td>2</td><td>183 MiB</td><td>11/27 の cron ファイルでは一時停止としてコメントアウトされていたが、現在は稼働中</td></tr>
+            <tr><td><b>サーバー全体</b></td><td></td><td>5.8 GiB のうち約 3.2 GiB 使用</td><td>ホスト CPU 98.5%、RAM 使用率 55.2%</td></tr>
+          </tbody>
+        </table>
+      </div>
+
       <h3>ローカル再現の試み（ノート PC）</h3>
       <p class="section-note">Next.js リポジトリの使い捨てクローンを Turbopack（<code>next build</code>）でビルドし、STAGING で停止される段階である「Compiled successfully」で止めました。メモリはビルドのプロセス全体のピーク値です。Windows ノート PC（12 CPU）、各ケース 1 回の実行で、テストしたのは STAGING ブランチのみです。</p>
       <div class="tbl-wrap">
@@ -139,11 +163,15 @@
 
       <div class="item"><div class="item-head"><div class="item-title">11. 他のサービスもメモリを使うが、決定的な割合ではない</div><span class="badge b-verified">確認済み</span></div><div class="item-ev">アイドル時の使用量は約 1.8 GiB：PHP-FPM 約 0.7 GiB、PHP キューワーカー約 0.35 GiB、もう一方の Next.js サーバー、PM2、nginx。これをすべて止めても利用可能メモリは約 4 GiB です。正常なコンパイル（約 3 GiB）には足りますが、余裕は約 1 GiB しかなく、ビルドの後続段階は計測していません。</div></div>
 
-      <div class="item"><div class="item-head"><div class="item-title">12. 定期ジョブは負荷を加えるが、影響は小さそう</div><span class="badge b-assume">おそらく小さいが未証明</span></div><div class="item-ev">cron と systemd タイマーが一日中動いています：<b>毎分</b>のジョブが複数（PHP のメモリ上限 1 GiB で起動される Kohei のスキャンジョブ、Laravel スケジューラ、Kohei のカウンタージョブ）、<b>5 分ごと</b>のジョブ（アウトボックスの送信と状態確認、キュー監視、テストメールの削除）、04:00・05:00・06:00・08:00・12:00 のキャッシュ事前計算（記事は 0:00）、そして日曜 22:00 に隔週で実行される本番から STAGING へのバックアップ（スクリプトは未確認）。<b>影響が小さそうな理由：</b>cron サービスのグループは約 120 MB、OOM 時のプロセス表で cron 起動のジョブは常駐 5〜45 MB 程度、停止時刻（08:31、10:55、15:14、17:13 など）はスケジュールの時刻と一致しません。<b>不明な点：</b>Laravel スケジューラが何を実行するか、バックアップが何をするか、ビルドがすでにメモリを圧迫しているときに毎分ジョブが急増するかどうか。</div></div>
+      <div class="item"><div class="item-head"><div class="item-title">12. 定期ジョブは負荷を加えるが、影響は小さそう</div><span class="badge b-assume">おそらく小さいが未証明</span></div><div class="item-ev">cron と systemd タイマーが一日中動いています：<b>毎分</b>のジョブが複数（PHP のメモリ上限 1 GiB で起動される Kohei のスキャンジョブ、Laravel スケジューラ、Kohei のカウンタージョブ）、<b>5 分ごと</b>のジョブ（アウトボックスの送信と状態確認、キュー監視、テストメールの削除）、04:00・05:00・06:00・08:00・12:00 のキャッシュ事前計算（記事は 0:00）、そして日曜 22:00 に隔週で実行される本番から STAGING へのバックアップ（スクリプトは未確認）。<b>影響が小さそうな理由：</b>cron サービスのグループは約 120 MB、OOM 時のプロセス表で cron 起動のジョブは常駐 5〜45 MB 程度、停止時刻（08:31、10:55、15:14、17:13 など）はスケジュールの時刻と一致しません。<b>不明な点：</b>Laravel スケジューラが何を実行するか、バックアップが何をするか、ビルドがすでにメモリを圧迫しているときに毎分ジョブが急増するかどうか。項目 15 も参照：11/30 には cache-invalidation ワーカーとデータバッチが同時に動いていました。</div></div>
 
       <div class="item"><div class="item-head"><div class="item-title">13. 2 つの Next.js アプリが同じサーバーを共有している</div><span><span class="badge b-verified">確認済み</span> <span class="badge b-assume">帰属は推測</span></span></div><div class="item-ev">STAGING アプリと Kohei アプリは同じコードベースを別ブランチでビルドしており、同じ 5.8 GiB のマシンを共有しています。Kohei アプリの稼働中サーバーは常駐約 0.2 GiB + スワップ約 0.2 GiB で、約 1.8 GiB のベースラインに含まれます。28 件の OOM 記録はすべて STAGING デプロイに使うログインのセッションからのもので、Kohei の作業は別のログインで行われているため、停止されたビルドはほぼ STAGING アプリのものと考えられます（カーネルログはビルドしたディレクトリを記録しないため、推測です）。<b>Kohei アプリについては何も計測していません：</b>プロジェクトフォルダのスキャン、ビルドログがなく、ブランチもローカル再現に含まれていません。</div></div>
 
-      <div class="item"><div class="item-head"><div class="item-title">14. 原因ではないと確認できたもの</div><span class="badge b-verified">確認済み</span></div><div class="item-ev">コンテナ／cgroup の制限（すべての OOM が <code>global_oom</code>、<code>MemoryMax</code> なし）、<code>ulimit</code> の上限、Docker、共有メモリ（<code>/dev/shm</code> は空）、Node のバージョンや CPU 数の影響、稼働中サービスのメモリ増加（30 秒間のサンプルでは増加なし。それより長いサンプルは未取得）。</div></div>
+      <div class="item"><div class="item-head"><div class="item-title">14. PM2 の外で孤立した Next.js インスタンスが動いている</div><span><span class="badge b-verified">確認済み</span> <span class="badge b-assume">由来と用途は不明</span></span></div><div class="item-ev">サーバー上では <code>next-server</code> が 3 つ動いていますが、<code>pm2 ls</code> に表示されるアプリは 2 つだけです。2 つは STAGING アプリ（ポート 3110）と Kohei アプリ（ポート 3111）のものです。3 つ目は約 308 MiB を保持し、全ネットワークインターフェースのポート 3113 で待ち受けており、CPU 時間は数秒しか使っていません。チケット VIO-4361 用の Kohei のリリースフォルダから動いていますが、そのフォルダは<b>削除されており</b>、PM2 にも表示されません。フォルダがないため、まだ読み込んでいないルートは配信できず、再起動もできません。リポジトリの blue-green スクリプトは直前のリリースを意図的に動かし続けますが、その清掃スクリプトは「待ち受け中のプロセスが動いているフォルダは削除しない」と明記されているため、別の何かがこのフォルダを削除したことになります。<b>未確認：</b>誰が起動したか、nginx やクライアントがまだポート 3113 を使っているか、別の PM2 ホームが管理しているか。これを止めて解放できるのは多くても約 0.3 GiB で、判断は Kohei の担当者に属します。なお <code>pm2 ls</code> が示すのは、PM2 が起動する <code>npm</code> ラッパーの PID とメモリであり、その下の <code>next-server</code> ではありません。実際のサーバーが 547〜625 MiB を保持しているのに、26〜58 MB と表示されていました。</div></div>
+
+      <div class="item"><div class="item-head"><div class="item-title">15. データバッチジョブが CPU を使い切り、約 0.7 GiB を追加している</div><span><span class="badge b-verified">確認済み</span> <span class="badge b-assume">由来とスケジュールは不明</span></span></div><div class="item-ev">11/30 の 9:23 ごろ、<code>php artisan autorun:data update_data IntroduceJobsFromCandidate …</code> のワーカー 5 つが Web ユーザーで並列に動いていました（実行 ID は 09:16:20 付き、<code>--totalJobsEndProcess=797</code>、その時点のチャンク番号は 84〜107）。各ワーカーは約 140〜155 MiB（合計 734 MiB）を保持し、CPU 使用率は 35〜76%、ホスト全体の CPU は 98.5% でした。3 つの Next.js サーバー（1.45 GiB）、キューワーカー 2 つ（272 MiB）、cache-invalidation ワーカー 2 つ（183 MiB）と合わせると、5.8 GiB のうち約 3.2 GiB が使用中で、空きは約 2.6 GiB でした。これは正常な Turbopack コンパイルが必要とする約 3 GiB に足りず、バッチ実行中にビルドを始めると、コードが正常でもスラッシングします。ステップ 0 のメモリ上限はアイドル時のベースライン約 1.8 GiB をもとに決めているため、実際のベースラインに合わせるか、バッチと重ならない時間にビルドする必要があります。<b>不明な点：</b>バッチがどう起動されるか（cron、Laravel スケジューラ、手動）、どのくらいの時間動くか、繰り返し実行されるか、担当者は誰か（実行 ID には VIO-2509 とあります）。</div></div>
+
+      <div class="item"><div class="item-head"><div class="item-title">16. 原因ではないと確認できたもの</div><span class="badge b-verified">確認済み</span></div><div class="item-ev">コンテナ／cgroup の制限（すべての OOM が <code>global_oom</code>、<code>MemoryMax</code> なし）、<code>ulimit</code> の上限、Docker、共有メモリ（<code>/dev/shm</code> は空）、Node のバージョンや CPU 数の影響、稼働中サービスのメモリ増加（30 秒間のサンプルでは増加なし。それより長いサンプルは未取得）。</div></div>
     </section>
 
     <section id="solution">
@@ -153,13 +181,13 @@
         <table>
           <thead><tr><th>ステップ</th><th>対応</th><th>目的 / 期待される効果</th><th>適用先</th><th>状況</th></tr></thead>
           <tbody>
-            <tr><td>0</td><td><b>すべてのビルドにメモリ上限を設ける：</b>swap なし・3800 MB 上限の systemd スコープ内でビルドを実行する（コマンドは表の下）。上限は RAM 5.8 GiB から他サービスの約 1.8 GiB を引いた値</td><td>暴走したビルドは 7 分以上サーバーをスラッシングさせてアプリをスワップに追い出す代わりに、数秒で自分だけが停止する。各試行のピークメモリも記録できる。</td><td><span class="badge gray">両方のアプリ</span> 各アプリ自身のビルドコマンドを包む</td><td><span class="badge b-assume">提案</span></td></tr>
+            <tr><td>0</td><td><b>すべてのビルドにメモリ上限を設ける：</b>swap なし・3800 MB 上限の systemd スコープ内でビルドを実行する（コマンドは表の下）。上限は RAM 5.8 GiB からアイドル時の他サービス約 1.8 GiB を引いた値。項目 15 のデータバッチ実行中は他サービスが約 3.2 GiB を使うため、上限は実際のベースラインに合わせる必要がある</td><td>暴走したビルドは 7 分以上サーバーをスラッシングさせてアプリをスワップに追い出す代わりに、数秒で自分だけが停止する。各試行のピークメモリも記録できる。</td><td><span class="badge gray">両方のアプリ</span> 各アプリ自身のビルドコマンドを包む</td><td><span class="badge b-assume">提案</span></td></tr>
             <tr><td>1</td><td><b>クリーンビルド：</b><code>.next</code>（<code>.next/cache/turbopack</code> を含む）を削除し、上限の下でビルドする</td><td>項目 6(a)（残った、または破損した Turbopack キャッシュ）の検証。10/6 のコールドビルドは成功していた。合格したら、ビルド前に Turbopack キャッシュを削除するか、無効にする（ステップ 2）。Kohei アプリは、まずビルドがすでに新しいリリースフォルダから始まっているかを確認する。成功していれば、無料の比較材料になる。</td><td><span class="badge gray">アプリごと</span> それぞれ独自の <code>.next</code></td><td><span class="badge b-assume">要テスト</span></td></tr>
             <tr><td>2</td><td><b>設定のみ：</b><code>experimental.turbopackFileSystemCacheForBuild: false</code>、さらに <code>turbopackSourceMaps: false</code> と <code>turbopackInputSourceMaps: false</code>（必要な場合のみ <code>turbopackMinify: false</code>）</td><td>ディスクキャッシュとソースマップをビルドのメモリから外す。これらのオプションはすべて導入済みの Next.js 16.3.2 に存在し、ディスクキャッシュはビルドでも 16.3.0 から既定で有効。アプリのコード変更は不要。</td><td><span class="badge gray">ブランチごと</span> 両方にマージするか、環境変数で切り替える</td><td><span class="badge b-assume">要テスト</span></td></tr>
             <tr><td>3</td><td><b>既存の STAGING 向け制限を有効化：</b>アプリの <code>.env.production.local</code> に <code>VIECOI_NEXT_APP_ENV=dev</code> を設定する</td><td>静的ページ生成のワーカーが 3 から 1 になり、後続の段階が楽になる。安全：この変数は <code>next.config.ts</code> だけが読む。</td><td><span class="badge gray">アプリごと</span> 各アプリの環境ファイル</td><td><span class="badge b-verified">安全</span> <span class="badge b-assume">効果は要テスト</span></td></tr>
             <tr><td>4</td><td><b>インストール内容の比較：</b>サーバーにインストールされているバージョン（<code>npm ls next</code>、ネイティブバイナリ）と、<code>.env.production.local</code> 全体を、ローカルの環境と比較する</td><td>項目 6(c)・6(d) の検証。</td><td><span class="badge gray">アプリごと</span></td><td><span class="badge b-assume">要テスト</span></td></tr>
             <tr><td>5</td><td><b>トレース問題の修正</b>（優先度低）：ブランチ上で 3 か所の <code>fs.readFile</code> に <code>/*turbopackIgnore: true*/</code> を付ける</td><td>「プロジェクト全体がトレースされる」警告を解消する。効果は不確実（項目 7 は弱まっている）。</td><td><span class="badge gray">共有コード</span> 両方のブランチにマージ</td><td><span class="badge b-assume">要テスト</span></td></tr>
-            <tr><td>6</td><td><b>定期ジョブのスケジュールを見直して更新する</b>（cron と systemd タイマー）：業務上可能な範囲で毎分ジョブの頻度を下げ（例：5 分ごと）、重いジョブ（キャッシュ事前計算、隔週のバックアップ）を、普段ビルドが行われる時間帯から外す。すべてのジョブとワークフローはそのまま維持する：停止も削除もしない。</td><td>ジョブの動作を変えずに、ビルド中のバックグラウンド負荷を減らす。効果は未計測。ジョブは STAGING アプリ、Kohei アプリ、プラットフォームのそれぞれに属するため、各担当者が自分のスケジュールを確認して承認する。同じ見直しの中で、どのワークフローにも属さない残り物（使われていない開発サーバー、別ポートの Next.js プロセス、古い監視ループ）も整理できる。</td><td><span class="badge gray">サーバー全体</span> 担当者によるレビュー</td><td><span class="badge b-assume">提案</span></td></tr>
+            <tr><td>6</td><td><b>定期ジョブのスケジュールを見直して更新する</b>（cron と systemd タイマー）：業務上可能な範囲で毎分ジョブの頻度を下げ（例：5 分ごと）、重いジョブ（キャッシュ事前計算、隔週のバックアップ、項目 15 のデータバッチ）を、普段ビルドが行われる時間帯から外す。すべてのジョブとワークフローはそのまま維持する：停止も削除もしない。</td><td>ジョブの動作を変えずに、ビルド中のバックグラウンド負荷を減らす。効果は未計測。ジョブは STAGING アプリ、Kohei アプリ、プラットフォームのそれぞれに属するため、各担当者が自分のスケジュールを確認して承認する。同じ見直しの中で、どのワークフローにも属さない残り物（使われていない開発サーバー、別ポートの Next.js プロセス、古い監視ループ、項目 14 の孤立した Next.js インスタンス）も整理できる。</td><td><span class="badge gray">サーバー全体</span> 担当者によるレビュー</td><td><span class="badge b-assume">提案</span></td></tr>
             <tr><td>7</td><td><b>容量の確保：</b>ステップ 1〜5 を適用しても約 4 GiB を超える場合は、RAM を増設するか、CI でビルドして成果物をサーバーへ配置する</td><td>正常なコンパイルは約 3 GiB で、後続の段階（TypeScript、ページ収集）は未計測のため、5.8 GiB のサーバーでは余裕が薄い。</td><td><span class="badge gray">サーバー全体</span></td><td><span class="badge b-assume">推測</span></td></tr>
             <tr><td>–</td><td><b>Turbopack が動くまでの代替策：</b><code>--webpack</code> を使い続ける</td><td>動作する（11/26）が、メモリが逼迫している間は約 39 分かかる。</td><td><span class="badge gray">アプリごと</span></td><td><span class="badge b-verified">動作確認済み</span></td></tr>
             <tr><td>–</td><td><b>非推奨：</b>スワップの追加</td><td>どの停止時もスワップは使い切られており、増やしてもスラッシングが長引くだけ。</td><td><span class="badge gray">サーバー全体</span></td><td><span class="badge b-verified">理由による判断</span></td></tr>
@@ -203,6 +231,7 @@
       <div class="callout assume"><span class="dot">⚠</span><p><span class="badge b-assume">注意</span> ローカル再現は Windows 上で、各ケース 1 回、ダミーのキャッシュファイルを使い、「Compiled successfully」までしか実行しておらず、STAGING ブランチのみです。そのコードに問題がないことは示せますが、サーバーで何が違うのかは示せません。後続の段階（TypeScript、ページ収集、トレース）は、どこでも計測していません。</p></div>
       <div class="callout assume"><span class="dot">⚠</span><p><span class="badge b-assume">注意</span> サーバー上の Turbopack ビルドのピークメモリの数値はなく、11/27 の停止についてもビルドログが残っていません（数値はカーネル記録によるもの）。</p></div>
       <div class="callout assume"><span class="dot">⚠</span><p><span class="badge b-assume">注意</span> STAGING の PM2 プロセスの再起動回数は 9,972 回ですが、22 時間連続稼働していて不安定な再起動はありません。このカウンターの意味は不明です。また、稼働中の STAGING サーバーは <code>MaxListenersExceededWarning</code>（Gzip）を繰り返し出力しています。</p></div>
+      <div class="callout"><span class="dot">○</span><p><span class="badge b-open">未解決</span> <b>孤立した Next.js インスタンスとデータバッチの特定。</b>孤立インスタンス（項目 14）：親プロセス、誰が起動したか、nginx やクライアントがまだポート 3113 を使っているか、別の PM2 ホームが管理しているか。バッチ（項目 15）：どう起動されるか、どのくらいの時間動くか、繰り返し実行されるか、担当者は誰か。</p></div>
       <div class="callout"><span class="dot">○</span><p><span class="badge b-open">未解決</span> <b>Kohei アプリのデータがありません。</b>Kohei のプロジェクトフォルダでスキャンを実行し、ビルドログを収集し、ビルド方法（新しいリリースフォルダか、その場でのビルドか）を確認し、同じ方法でそのブランチをローカルで計測します。</p></div>
       <div class="callout"><span class="dot">○</span><p><span class="badge b-open">未解決</span> 次の作業：サーバーでステップ 0〜2 を実行して各ピークメモリを記録する。サーバーにインストールされたパッケージと環境をローカルと比較する（ステップ 4）。Laravel スケジューラとバックアップスクリプトが何を実行するかを確認する（項目 12）。その後、ビルドの後続段階を計測する。</p></div>
     </section>

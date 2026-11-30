@@ -89,6 +89,7 @@ td{padding:9px 10px;border-bottom:1px solid var(--border);vertical-align:top}
 tr:last-child td{border-bottom:none}
 .tbl-wrap{overflow-x:auto;border:1px solid var(--border);border-radius:10px}
 .tbl-wrap table{margin:0}
+.tbl-wrap + .tbl-wrap{margin-top:16px}
 .tbl-wrap th:first-child,.tbl-wrap td:first-child{padding-left:14px}
 code{font-family:var(--mono);font-size:.88em;background:var(--blue-soft);color:var(--navy-mid);padding:1.5px 5px;border-radius:4px}
 td code, .pill{white-space:nowrap}
