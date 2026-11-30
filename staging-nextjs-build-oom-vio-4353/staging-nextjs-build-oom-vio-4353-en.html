@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Staging Next.js Build OOM — VIO-4353</title>
-<meta name="description" content="Why the Turbopack production build on the STAGING server is killed by the Linux OOM killer: scan evidence, a local reproduction attempt, proven vs. suspected causes, and the plan to make Turbopack builds work there.">
+<meta name="description" content="Why the Turbopack production build on the STAGING server is killed by the Linux OOM killer: scan evidence, a local reproduction attempt, proven vs. suspected causes, and the plan to make Turbopack builds work for both Next.js apps on that server.">
 <link rel="stylesheet" href="../main.css">
 </head>
 <body>
@@ -14,7 +14,7 @@
     <div class="nav-brand">
       <div class="nav-brand-label">VIO-4353</div>
       <div class="nav-brand-title">Staging Next.js<br>Build OOM</div>
-      <div class="nav-brand-sub"><time datetime="2026-11-27T16:03:00+07:00">Created: 2026-11-27 16:03</time><time datetime="2026-11-27T18:05:00+07:00">Updated: 2026-11-27 18:05</time></div>
+      <div class="nav-brand-sub"><time datetime="2026-11-27T16:03:00+07:00">Created: 2026-11-27 16:03</time><time datetime="2026-11-30T08:48:00+07:00">Updated: 2026-11-30 08:48</time></div>
     </div>
     <a href="#overview">Overview</a>
     <div class="nav-section-label">Investigation</div>
@@ -33,7 +33,7 @@
 
     <section id="overview">
       <h1>Why the Staging Next.js Build Runs Out of Memory</h1>
-      <p class="lede">On the STAGING server the default <strong>Turbopack</strong> production build is killed by the Linux out-of-memory (OOM) killer. The team therefore builds with <strong>webpack</strong> (<code>--webpack</code>) as a workaround, which takes about 39 minutes. <strong>The goal of this ticket is to make the Turbopack build work on staging, in a few minutes.</strong> This page summarizes two read-only scans of the server and a local reproduction attempt (all on <strong>2026-11-27</strong>), separates what is <em>proven</em> from what is still a <em>hypothesis</em>, and lays out the plan.</p>
+      <p class="lede">On the STAGING server the default <strong>Turbopack</strong> production build is killed by the Linux out-of-memory (OOM) killer. The team therefore builds with <strong>webpack</strong> (<code>--webpack</code>) as a workaround, which takes about 39 minutes. <strong>The goal of this ticket is to make the Turbopack build work on staging, in a few minutes.</strong> The server runs two Next.js apps built from the same code base on different branches (the staging app and the Kohei app), so the plan applies to both. This page summarizes two read-only scans of the server and a local reproduction attempt (all on <strong>2026-11-27</strong>), separates what is <em>proven</em> from what is still a <em>hypothesis</em>, and lays out the plan.</p>
 
       <div class="kpi-row">
         <div class="kpi"><div class="n">14.9 GiB</div><div class="l">memory the killed Turbopack build needed at its last OOM kill (~5.0 GiB in RAM + ~9.9 GiB in swap)</div></div>
@@ -43,7 +43,7 @@
         <div class="kpi"><div class="n">38:55</div><div class="l">webpack build time (CPU busy only 56%) vs. ~36 s for a Turbopack compile on Oct 6</div></div>
       </div>
 
-      <div class="callout verified"><span class="dot">✓</span><p><span class="badge b-verified">Bottom line</span> The source code is not what blows the memory up: the exact commit that was killed on staging compiles in 17 s at about 3 GiB on a laptop. The ~15 GiB footprint comes from something specific to the server (its state or environment), which is still to be found. Stopping other processes alone cannot fix it: they use only ~1.8 GiB.</p></div>
+      <div class="callout verified"><span class="dot">✓</span><p><span class="badge b-verified">Bottom line</span> The source code is not what blows the memory up: the exact commit that was killed on staging compiles in 17 s at about 3 GiB on a laptop. The ~15 GiB footprint comes from something specific to the server (its state or environment), which is still to be found. Both apps share that one machine, so each fix has to reach both. Stopping other processes alone cannot fix it: they use only ~1.8 GiB.</p></div>
     </section>
 
     <section id="issue">
@@ -97,7 +97,7 @@
       <div class="callout verified"><span class="dot">✓</span><p><span class="badge b-verified">Verified</span> At 15:10 swap was 100% used, only ~92 MiB of memory was available and the page cache was ~25 MiB. In the following 10 minutes the kernel scanned memory at ~100,000 pages/s and read ~534 MiB/s back from disk. The running staging app had been pushed out to swap too: its resident size fell to ~40 MB (from ~470 MB) with ~530 MB in swap.</p></div>
 
       <h3>Local reproduction attempt (laptop)</h3>
-      <p class="section-note">A throwaway clone of the Next.js repo, built with Turbopack (<code>next build</code>) and stopped at "Compiled successfully", the phase where staging is killed. Memory is the peak of the whole build process tree. Windows laptop with 12 CPUs, one run per row.</p>
+      <p class="section-note">A throwaway clone of the Next.js repo, built with Turbopack (<code>next build</code>) and stopped at "Compiled successfully", the phase where staging is killed. Memory is the peak of the whole build process tree. Windows laptop with 12 CPUs, one run per row. Only the staging branch was tested.</p>
       <div class="tbl-wrap">
         <table>
           <thead><tr><th>Test</th><th>Compile time</th><th>Peak memory</th></tr></thead>
@@ -110,7 +110,7 @@
           </tbody>
         </table>
       </div>
-      <div class="callout verified"><span class="dot">✓</span><p><span class="badge b-verified">Verified</span> No commit between Oct 6 and Nov 26 reproduces the blow-up on the laptop, so there is nothing to bisect in the code. Node version and CPU count are not the cause, and a large cache folder only slows the compile (about 3x), without raising memory.</p></div>
+      <div class="callout verified"><span class="dot">✓</span><p><span class="badge b-verified">Verified</span> No commit between Oct 6 and Nov 26 on the staging branch reproduces the blow-up on the laptop, so there is nothing to bisect in that code. Node version and CPU count are not the cause, and a large cache folder only slows the compile (about 3x), without raising memory.</p></div>
     </section>
 
     <section id="root-cause">
@@ -125,7 +125,7 @@
 
       <div class="item"><div class="item-head"><div class="item-title">4. A larger Node heap limit does not help Turbopack</div><span class="badge b-verified">Verified</span></div><div class="item-ev">The Nov 18 build ran with <code>--max-old-space-size=10240</code> and was still killed at 7 minutes. Turbopack's memory lives outside the Node (V8) heap, so that flag does not cap it. It only matters for webpack builds.</div></div>
 
-      <div class="item"><div class="item-head"><div class="item-title">5. The source code and the build tooling are not the trigger</div><span class="badge b-verified">Verified locally</span></div><div class="item-ev">The Oct 6 commit, the Nov 12 commit and the exact commit staging was building all compile in 17–33 s at 2.9–3.3 GiB. The same holds on Node 20.20.2 with 4 CPUs, and with <code>inlineCss</code> enabled as on staging. The <code>cloudflare</code> package added on Oct 29 is never imported (the purge code uses plain <code>fetch</code>), so it is not part of the bundle. Limits: Windows, one run each, compile phase only.</div></div>
+      <div class="item"><div class="item-head"><div class="item-title">5. The source code and the build tooling are not the trigger</div><span class="badge b-verified">Verified locally</span></div><div class="item-ev">The Oct 6 commit, the Nov 12 commit and the exact commit staging was building all compile in 17–33 s at 2.9–3.3 GiB. The same holds on Node 20.20.2 with 4 CPUs, and with <code>inlineCss</code> enabled as on staging. The <code>cloudflare</code> package added on Oct 29 is never imported (the purge code uses plain <code>fetch</code>), so it is not part of the bundle. Limits: Windows, one run each, compile phase only, and only the staging branch (the Kohei branch was not tested).</div></div>
 
       <div class="item"><div class="item-head"><div class="item-title">6. Something in the server's state or environment triggers it</div><span class="badge b-assume">Main hypothesis</span></div><div class="item-ev">Since the code is fine, the cause must be specific to the server. Candidates, none tested yet: <b>(a)</b> a leftover or damaged Turbopack disk cache from earlier killed builds. The Nov 16 log shows <code>Persisting failed … .sst</code>, and a 1.3 GiB Turbopack cache is reused by every build. <b>(b)</b> Linux-specific behavior of Turbopack's disk cache (memory-mapped files). <b>(c)</b> Other settings in the server's <code>.env.production.local</code> that were not part of the local test. <b>(d)</b> Installed packages that differ from the local ones (<code>node_modules</code> is 912 MB on the server vs 622 MB locally; part of that is probably Linux-native binaries).</div></div>
 
@@ -135,37 +135,41 @@
 
       <div class="item"><div class="item-head"><div class="item-title">9. <code>inlineCss</code> plus a large legacy-CSS pipeline</div><span class="badge b-verified">Ruled out for the compile phase</span></div><div class="item-ev"><code>inlineCss</code> was enabled in every local run, and the CSS step ran as in a real build, yet the compile stayed at ~3 GiB.</div></div>
 
-      <div class="item"><div class="item-head"><div class="item-title">10. Builds overlap or are started by hand</div><span class="badge b-assume">Partly verified</span></div><div class="item-ev">The Nov 16 log ends with <code>ENOENT</code> inside <code>.next</code> and a failed cache write: something removed <code>.next</code> while a build was running. The likely cause is an overlapping build or deploy (assumption). Several idle "wait for deploy log" watcher loops are still running on the server. The deploy script has a lock, but a hand-run build does not use it.</div></div>
+      <div class="item"><div class="item-head"><div class="item-title">10. Builds overlap or are started by hand</div><span class="badge b-assume">Partly verified</span></div><div class="item-ev">The Nov 16 log ends with <code>ENOENT</code> inside <code>.next</code> and a failed cache write: something removed <code>.next</code> while a build was running. The likely cause is an overlapping build or deploy (assumption). Several idle "wait for deploy log" watcher loops are still running on the server.</div></div>
 
-      <div class="item"><div class="item-head"><div class="item-title">11. Other services take memory, but not the decisive share</div><span class="badge b-verified">Verified</span></div><div class="item-ev">Idle usage is ~1.8 GiB: PHP-FPM ~0.7 GiB, PHP queue workers ~0.35 GiB, the other Next.js servers, PM2 and nginx. Removing all of it still leaves ~4 GiB available. That is enough for a healthy compile (~3 GiB) but with only about 1 GiB to spare, and the later build phases were not measured.</div></div>
+      <div class="item"><div class="item-head"><div class="item-title">11. Other services take memory, but not the decisive share</div><span class="badge b-verified">Verified</span></div><div class="item-ev">Idle usage is ~1.8 GiB: PHP-FPM ~0.7 GiB, PHP queue workers ~0.35 GiB, the other Next.js server, PM2 and nginx. Removing all of it still leaves ~4 GiB available. That is enough for a healthy compile (~3 GiB) but with only about 1 GiB to spare, and the later build phases were not measured.</div></div>
 
-      <div class="item"><div class="item-head"><div class="item-title">12. Ruled out</div><span class="badge b-verified">Verified</span></div><div class="item-ev">Container or cgroup limits (every kill is <code>global_oom</code>, no <code>MemoryMax</code>), <code>ulimit</code> caps, Docker, shared memory (<code>/dev/shm</code> is empty), a Node version or CPU-count effect, and growth in the running services (no growth in a 30-second sample; a longer sample was not taken).</div></div>
+      <div class="item"><div class="item-head"><div class="item-title">12. Scheduled jobs add load, but look minor</div><span class="badge b-assume">Probably minor, not proven</span></div><div class="item-ev">Cron and systemd timers run all day: several <b>every-minute</b> jobs (a Kohei scan job started with a 1 GiB PHP memory limit, the Laravel scheduler, a Kohei counter job), <b>every-5-minute</b> jobs (outbox dispatch and status, a queue monitor, a test-mail purge), cache pre-computation at 04:00, 05:00, 06:00, 08:00 and 12:00 (articles at midnight), and a biweekly production-to-staging backup on Sunday 22:00 (its script was not inspected). <b>Why they look minor:</b> the cron service group held ~120 MB, jobs started by cron showed only ~5–45 MB resident in the OOM process tables, and the kill times (08:31, 10:55, 15:14, 17:13 …) do not line up with the schedule marks. <b>Not known:</b> what the Laravel scheduler runs, what the backup does, and whether the every-minute jobs spike while a build is already squeezing memory.</div></div>
+
+      <div class="item"><div class="item-head"><div class="item-title">13. Two Next.js apps share the server</div><span><span class="badge b-verified">Verified</span> <span class="badge b-assume">Attribution assumed</span></span></div><div class="item-ev">The staging app and the Kohei app are built from the same code base on different branches and share the same 5.8 GiB machine; the Kohei app's running server holds ~0.2 GiB resident plus ~0.2 GiB in swap, part of the ~1.8 GiB baseline. All 28 OOM records come from the sessions of the login used for staging deployments, while Kohei work happens under a different login, so the killed builds were most likely the staging app's (the kernel log does not record the build directory, so this is an assumption). <b>Nothing was measured for the Kohei app:</b> no scan of its project folder, no build log, and its branch was not part of the local reproduction.</div></div>
+
+      <div class="item"><div class="item-head"><div class="item-title">14. Ruled out</div><span class="badge b-verified">Verified</span></div><div class="item-ev">Container or cgroup limits (every kill is <code>global_oom</code>, no <code>MemoryMax</code>), <code>ulimit</code> caps, Docker, shared memory (<code>/dev/shm</code> is empty), a Node version or CPU-count effect, and growth in the running services (no growth in a 30-second sample; a longer sample was not taken).</div></div>
     </section>
 
     <section id="solution">
       <h2>Solution</h2>
-      <p class="section-note">Proposed, not yet run on the server. <b>Goal: the default Turbopack build works on staging.</b> The steps are ordered so that each one is cheap and stops the search as soon as the build fits. A step passes when the build exits 0 under the memory cap of step 0 and takes a few minutes in total.</p>
+      <p class="section-note">Proposed, not yet run on the server. <b>Goal: the default Turbopack build works for both apps on staging.</b> The steps are ordered so that each one is cheap and stops the search as soon as the build fits. A step passes when the build exits 0 under the memory cap of step 0 and takes a few minutes in total. The "Applies to" column says where each step has to be done.</p>
       <div class="tbl-wrap">
         <table>
-          <thead><tr><th>Step</th><th>Action</th><th>Purpose / expected effect</th><th>Status</th></tr></thead>
+          <thead><tr><th>Step</th><th>Action</th><th>Purpose / expected effect</th><th>Applies to</th><th>Status</th></tr></thead>
           <tbody>
-            <tr><td>0</td><td><b>Memory cap for every staging build:</b> run the build inside a systemd scope limited to 3800 MB with no swap (command below the table). The cap is 5.8 GiB RAM minus ~1.8 GiB used by other services.</td><td>A runaway build can only kill itself, within seconds, instead of thrashing the server for 7+ minutes and swapping staging out. Also records the peak memory of each attempt.</td><td><span class="badge b-assume">Proposed</span></td></tr>
-            <tr><td>1</td><td><b>Clean build:</b> remove <code>.next</code> (including <code>.next/cache/turbopack</code>) and build under the cap</td><td>Tests finding 6a (leftover or damaged Turbopack cache). The Oct 6 cold builds worked. If it passes, delete the Turbopack cache before each build or switch it off (step 2).</td><td><span class="badge b-assume">Needs test</span></td></tr>
-            <tr><td>2</td><td><b>Config only:</b> <code>experimental.turbopackFileSystemCacheForBuild: false</code>, plus <code>turbopackSourceMaps: false</code> and <code>turbopackInputSourceMaps: false</code> (and <code>turbopackMinify: false</code> only if needed)</td><td>Removes the disk cache and source maps from the build's memory. All of these options exist in the installed Next.js 16.3.2; the disk cache has been on by default for builds since 16.3.0. No app code changes.</td><td><span class="badge b-assume">Needs test</span></td></tr>
-            <tr><td>3</td><td><b>Activate the existing staging limits:</b> set <code>VIECOI_NEXT_APP_ENV=dev</code> in staging's <code>.env.production.local</code></td><td>Static generation uses 1 worker instead of 3, easing the later build phases. Safe: the variable is read only by <code>next.config.ts</code>.</td><td><span class="badge b-verified">Safe</span> <span class="badge b-assume">Effect needs test</span></td></tr>
-            <tr><td>4</td><td><b>Compare installs:</b> check the server's installed versions (<code>npm ls next</code>, the native binaries) and its full <code>.env.production.local</code> against the local setup</td><td>Tests findings 6c and 6d.</td><td><span class="badge b-assume">Needs test</span></td></tr>
-            <tr><td>5</td><td><b>Tracing fix</b> (low priority): add <code>/*turbopackIgnore: true*/</code> to the three <code>fs.readFile</code> calls on a branch</td><td>Removes the "whole project traced" warning. Benefit uncertain (finding 7 is weakened).</td><td><span class="badge b-assume">Needs test</span></td></tr>
-            <tr><td>6</td><td><b>Free memory during a build:</b> temporarily pause non-essential workers and the leftover Next.js process on another port</td><td>~1–1.5 GiB headroom. Not sufficient alone. These services belong to other apps, so each needs its owner's approval.</td><td><span class="badge b-assume">Partial</span></td></tr>
-            <tr><td>7</td><td><b>Capacity:</b> if the build still needs more than ~4 GiB once steps 1–5 are applied, add RAM or build in CI and ship the artifact</td><td>A healthy compile is ~3 GiB, and the later phases (TypeScript, page collection) were not measured, so the margin on a 5.8 GiB server is thin.</td><td><span class="badge b-assume">Assumption</span></td></tr>
-            <tr><td>–</td><td><b>Fallback until Turbopack works:</b> keep <code>--webpack</code>, one build at a time through the deploy script</td><td>Works (Nov 26) but takes ~39 min while memory is this tight.</td><td><span class="badge b-verified">Verified to work</span></td></tr>
-            <tr><td>–</td><td><b>Not recommended:</b> more swap</td><td>Swap is already exhausted at every kill; more would only prolong the thrashing.</td><td><span class="badge b-verified">Reasoned</span></td></tr>
+            <tr><td>0</td><td><b>Memory cap for every build:</b> run the build inside a systemd scope limited to 3800 MB with no swap (command below the table). The cap is 5.8 GiB RAM minus ~1.8 GiB used by other services.</td><td>A runaway build can only kill itself, within seconds, instead of thrashing the server for 7+ minutes and swapping the apps out. Also records the peak memory of each attempt.</td><td><span class="badge gray">Both apps</span> wrap each app's own build command</td><td><span class="badge b-assume">Proposed</span></td></tr>
+            <tr><td>1</td><td><b>Clean build:</b> remove <code>.next</code> (including <code>.next/cache/turbopack</code>) and build under the cap</td><td>Tests finding 6a (leftover or damaged Turbopack cache). The Oct 6 cold builds worked. If it passes, delete the Turbopack cache before each build or switch it off (step 2). For the Kohei app, first check whether its builds already start from a fresh release folder: if they succeed, that is a free comparison.</td><td><span class="badge gray">Per app</span> each has its own <code>.next</code></td><td><span class="badge b-assume">Needs test</span></td></tr>
+            <tr><td>2</td><td><b>Config only:</b> <code>experimental.turbopackFileSystemCacheForBuild: false</code>, plus <code>turbopackSourceMaps: false</code> and <code>turbopackInputSourceMaps: false</code> (and <code>turbopackMinify: false</code> only if needed)</td><td>Removes the disk cache and source maps from the build's memory. All of these options exist in the installed Next.js 16.3.2; the disk cache has been on by default for builds since 16.3.0. No app code changes.</td><td><span class="badge gray">Per branch</span> merge into both, or gate by an environment variable</td><td><span class="badge b-assume">Needs test</span></td></tr>
+            <tr><td>3</td><td><b>Activate the existing staging limits:</b> set <code>VIECOI_NEXT_APP_ENV=dev</code> in the app's <code>.env.production.local</code></td><td>Static generation uses 1 worker instead of 3, easing the later build phases. Safe: the variable is read only by <code>next.config.ts</code>.</td><td><span class="badge gray">Per app</span> each app's env file</td><td><span class="badge b-verified">Safe</span> <span class="badge b-assume">Effect needs test</span></td></tr>
+            <tr><td>4</td><td><b>Compare installs:</b> check the server's installed versions (<code>npm ls next</code>, the native binaries) and the full <code>.env.production.local</code> against the local setup</td><td>Tests findings 6c and 6d.</td><td><span class="badge gray">Per app</span></td><td><span class="badge b-assume">Needs test</span></td></tr>
+            <tr><td>5</td><td><b>Tracing fix</b> (low priority): add <code>/*turbopackIgnore: true*/</code> to the three <code>fs.readFile</code> calls on a branch</td><td>Removes the "whole project traced" warning. Benefit uncertain (finding 7 is weakened).</td><td><span class="badge gray">Shared code</span> merge into both branches</td><td><span class="badge b-assume">Needs test</span></td></tr>
+            <tr><td>6</td><td><b>Review and update the schedule</b> of the scheduled jobs (cron and systemd timers): lower the frequency of the every-minute jobs where the business allows (for example every 5 minutes), and move heavy jobs (cache pre-computation, the biweekly backup) away from the hours when builds usually run. Keep every job and workflow intact: nothing is paused or removed.</td><td>Less background load during a build without changing what the jobs do. Effect not measured. The jobs belong to the staging app, the Kohei app and the platform, so each owner reviews and approves its own schedule. The same review can clean up leftovers that belong to no workflow (an idle dev server, a Next.js process on another port, old watcher loops).</td><td><span class="badge gray">Server-wide</span> owner review</td><td><span class="badge b-assume">Proposed</span></td></tr>
+            <tr><td>7</td><td><b>Capacity:</b> if the build still needs more than ~4 GiB once steps 1–5 are applied, add RAM or build in CI and ship the artifact</td><td>A healthy compile is ~3 GiB, and the later phases (TypeScript, page collection) were not measured, so the margin on a 5.8 GiB server is thin.</td><td><span class="badge gray">Server-wide</span></td><td><span class="badge b-assume">Assumption</span></td></tr>
+            <tr><td>–</td><td><b>Fallback until Turbopack works:</b> keep <code>--webpack</code></td><td>Works (Nov 26) but takes ~39 min while memory is this tight.</td><td><span class="badge gray">Per app</span></td><td><span class="badge b-verified">Verified to work</span></td></tr>
+            <tr><td>–</td><td><b>Not recommended:</b> more swap</td><td>Swap is already exhausted at every kill; more would only prolong the thrashing.</td><td><span class="badge gray">Server-wide</span></td><td><span class="badge b-verified">Reasoned</span></td></tr>
           </tbody>
         </table>
       </div>
       <div class="card">
         <h3>Step 0 command</h3>
         <p><code>sudo systemd-run --scope -p MemoryMax=3800M -p MemorySwapMax=0 -- /usr/bin/time -v npm run build</code></p>
-        <p class="section-note">Run it from the staging app directory. <code>time -v</code> prints the peak memory (maximum resident set size) when the build ends or is killed.</p>
+        <p class="section-note">Run it from the app directory. <code>time -v</code> prints the peak memory (maximum resident set size) when the build ends or is killed.</p>
       </div>
     </section>
 
@@ -173,10 +177,11 @@
       <h2>Expectation</h2>
       <div class="rules">
         <ul>
-          <li><b>Turbopack works on staging:</b> the default <code>next build</code> finishes without being killed by the OOM killer, and <code>--webpack</code> is no longer needed.</li>
+          <li><b>Turbopack works on staging:</b> the default <code>next build</code> finishes without being killed by the OOM killer for both apps, and <code>--webpack</code> is no longer needed.</li>
           <li><b>Fast:</b> a few minutes in total. References: the Oct 6 server builds (~100 s in the first log) and the local compile of 17–33 s. These are targets, not promises.</li>
-          <li><b>Contained:</b> a runaway build stays inside its memory cap and never takes down other services or the staging app, and only one build runs at a time.</li>
+          <li><b>Contained:</b> a runaway build stays inside its memory cap and never takes down other services or the two apps.</li>
           <li><b>Safe:</b> a failed or killed build never leaves the staging site without a working build.</li>
+          <li><b>Workflows intact:</b> every scheduled job keeps running, on a reviewed schedule.</li>
         </ul>
       </div>
     </section>
@@ -186,23 +191,24 @@
       <p class="section-note">Draft, to be confirmed with the ticket owner.</p>
       <div class="card">
         <h3>In scope</h3>
-        <p>The STAGING server's Next.js build: build settings and code that affect build memory in the Next.js repo (<code>next.config.ts</code>, <code>stg-next.config.ts</code>, the three <code>salary-tools</code> routes), the deploy script with its single-build lock and the memory cap, the <code>.next/cache</code> policy, staging's build-related environment variables, and the server's memory sizing.</p>
+        <p>The Next.js builds of both apps on the STAGING server (the staging app and the Kohei app, each with its own branch and owner): build settings and code that affect build memory in the Next.js repo (<code>next.config.ts</code>, <code>stg-next.config.ts</code>, the three <code>salary-tools</code> routes), the memory cap on each build command, each app's <code>.next/cache</code> policy and build-related environment variables, the schedule of the scheduled jobs (reviewed with their owners), and the server's memory sizing.</p>
         <h3>Out of scope</h3>
-        <p>The production environment, changes to the other apps on the same server (their owners decide), PHP-FPM and queue-worker tuning beyond the temporary pause in step 6, and the staging API.</p>
+        <p>The production environment, PHP-FPM and queue-worker tuning, the staging API, and any change to the Kohei app or to its jobs without its owner's approval.</p>
       </div>
     </section>
 
     <section id="open-items">
       <h2>Open Items &amp; Caveats</h2>
       <div class="callout stale"><span class="dot">✗</span><p><span class="badge b-stale">Risk now</span> At 15:32 the staging app's <code>.next</code> folder had no <code>BUILD_ID</code> and almost empty <code>server</code>/<code>static</code> folders (rewritten by the 15:06 build). The running app still works from memory, but if it is restarted before a successful build it will not start.</p></div>
-      <div class="callout assume"><span class="dot">⚠</span><p><span class="badge b-assume">Caveat</span> The local reproduction ran on Windows, one run per case, with fake cache files and only up to "Compiled successfully". It shows the code is fine; it cannot show what is different on the server. The later phases (TypeScript, page collection, tracing) were not measured anywhere.</p></div>
+      <div class="callout assume"><span class="dot">⚠</span><p><span class="badge b-assume">Caveat</span> The local reproduction ran on Windows, one run per case, with fake cache files, only up to "Compiled successfully", and only on the staging branch. It shows that code is fine; it cannot show what is different on the server. The later phases (TypeScript, page collection, tracing) were not measured anywhere.</p></div>
       <div class="callout assume"><span class="dot">⚠</span><p><span class="badge b-assume">Caveat</span> No peak-memory figure exists for a Turbopack build on the server, and no build log was kept for the Nov 27 kill (its numbers come from the kernel record).</p></div>
       <div class="callout assume"><span class="dot">⚠</span><p><span class="badge b-assume">Caveat</span> The PM2 process for staging shows 9,972 restarts, yet it has been up for 22 hours with no unstable restarts; the counter is unexplained. The running staging server also logs repeated <code>MaxListenersExceededWarning</code> (Gzip) messages.</p></div>
-      <div class="callout"><span class="dot">○</span><p><span class="badge b-open">Open</span> Next: run steps 0–2 on the server and record the peak memory of each; compare the server's installed packages and environment with the local setup (step 4); then measure the later build phases.</p></div>
+      <div class="callout"><span class="dot">○</span><p><span class="badge b-open">Open</span> <b>Kohei app data is missing.</b> Run the scan on the Kohei project folder, collect its build logs, check how it builds (fresh release folders or in place), and measure its branch locally with the same method.</p></div>
+      <div class="callout"><span class="dot">○</span><p><span class="badge b-open">Open</span> Next: run steps 0–2 on the server and record the peak memory of each; compare the server's installed packages and environment with the local setup (step 4); inspect what the Laravel scheduler and the backup script run (finding 12); then measure the later build phases.</p></div>
     </section>
 
     <footer>
-      Compiled from two read-only scans of the STAGING server taken on 2026-11-27 (08:36 and 15:32; script <code>wct-tools/scripts/scan-staging-memory.sh</code>, reports in <code>wct-tools/audit/scanning/</code>), the build logs and kernel OOM records they captured, a local build experiment in a throwaway clone of the Next.js repo (no changes were made to the repo or to the server), <code>viecoi_nextjs/next.config.ts</code>, <code>stg-next.config.ts</code>, the three <code>salary-tools</code> route files, and the Next.js 16.3.2 option documentation shipped in the package. Server names, addresses and credentials are deliberately omitted. Badges mark verification status per claim — green = proven by the data, amber = hypothesis or assumption, red = current risk, purple = open work.
+      Compiled from two read-only scans of the STAGING server taken on 2026-11-27 (08:36 and 15:32; script <code>wct-tools/scripts/scan-staging-memory.sh</code>, reports in <code>wct-tools/audit/scanning/</code>), the build logs, cron files, timers and kernel OOM records they captured, a local build experiment in a throwaway clone of the Next.js repo (no changes were made to the repo or to the server), <code>viecoi_nextjs/next.config.ts</code>, <code>stg-next.config.ts</code>, the three <code>salary-tools</code> route files, and the Next.js 16.3.2 option documentation shipped in the package. Server names, addresses, logins and credentials are deliberately omitted. Badges mark verification status per claim — green = proven by the data, amber = hypothesis or assumption, red = current risk, purple = open work.
     </footer>
   </main>
 </div>
