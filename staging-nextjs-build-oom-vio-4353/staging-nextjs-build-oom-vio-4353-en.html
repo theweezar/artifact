@@ -15,7 +15,7 @@
     <div class="nav-brand">
       <div class="nav-brand-label">VIO-4353</div>
       <div class="nav-brand-title">Staging Next.js<br>Build OOM</div>
-      <div class="nav-brand-sub"><time datetime="2026-11-27T16:03:00+07:00">Created: 2026-11-27 16:03</time><time datetime="2026-12-01T14:10:00+07:00">Updated: 2026-12-01 14:10</time></div>
+      <div class="nav-brand-sub"><time datetime="2026-11-27T16:03:00+07:00">Created: 2026-11-27 16:03</time><time datetime="2026-12-07T18:43:00+07:00">Updated: 2026-12-07 18:43</time></div>
     </div>
     <a href="#overview">Overview</a>
     <div class="nav-section-label">Investigation</div>
@@ -183,11 +183,11 @@
 
       <div class="callout verified"><span class="dot">✓</span><p><span class="badge b-verified">Verified</span> The pipeline's build step (decrypt the env file, <code>npm ci</code>, default Turbopack <code>next build</code>) has run successfully on Bitbucket, as reported by the ticket owner.</p></div>
       <div class="callout assume"><span class="dot">⚠</span><p><span class="badge b-assume">Not yet run end to end</span> The server side (<code>deploy-nextjs.sh stg --prebuilt</code>) and the env sync script were tested only offline, against a local fake repository. They are not recorded as run on the real server yet.</p></div>
-      <div class="callout stale"><span class="dot">✗</span><p><span class="badge b-stale">Warning: build minutes</span> <b>Every merge into <code>staging</code> triggers the build in Pipelines</b>, and each run consumes the Bitbucket Standard plan quota of <b>2,500 build minutes</b> per month. Each run also uses the <code>2x</code> size, which counts double (2 minutes per minute of build). Merge only when a build is wanted, batch small changes into one merge, and watch the usage in Bitbucket (Workspace settings, Plan details). When the quota runs out, builds stop or become paid, and so does the release path.</p></div>
+      <div class="callout stale"><span class="dot">✗</span><p><span class="badge b-stale">Warning: build minutes</span> <b>Every merge into <code>staging</code> or <code>main</code> triggers the build in Pipelines</b> (both branches use the same step), and each run consumes the Bitbucket Standard plan quota of <b>2,500 build minutes</b> per month. Each run also uses the <code>2x</code> size, which counts double (2 minutes per minute of build). Merge only when a build is wanted, batch small changes into one merge, and watch the usage in Bitbucket (Workspace settings, Plan details). When the quota runs out, builds stop or become paid, and so does the release path.</p></div>
 
       <div class="card">
         <h3>The idea in short</h3>
-        <p>The staging server cannot build Next.js: the Turbopack build needs ~15 GiB there, but only ~3 GiB on any ordinary machine. So the server stops building. A Bitbucket pipeline builds the app in a clean container, packs the result into one file, <code>release.tar.gz</code>, and pushes it to a dedicated branch, <code>staging-build</code>. On the server, one command fetches that branch, checks that the package really belongs to the code and settings it is about to run, swaps it in as <code>.next</code> and restarts PM2. The server does only light work (git, unpack, restart), so the build can no longer be killed by the OOM killer.</p>
+        <p>The staging server cannot build Next.js: the Turbopack build needs ~15 GiB there, but only ~3 GiB on any ordinary machine. So the server stops building. A Bitbucket pipeline builds the app in a clean container, packs the result into one file, <code>release.tar.gz</code>, and pushes it to a dedicated branch per environment (<code>staging-build</code> for staging, <code>main-build</code> for main). On the server, one command fetches that branch, checks that the package really belongs to the code and settings it is about to run, swaps it in as <code>.next</code> and restarts PM2. The server does only light work (git, unpack, restart), so the build can no longer be killed by the OOM killer.</p>
         <p>The staging server is on a private network, so the cloud pipeline cannot connect to it. That is why the pipeline only <b>pushes to Bitbucket</b> and the server <b>pulls from Bitbucket</b> with its normal git access. No server credential is stored in Bitbucket, and no VPN or inbound access is needed.</p>
       </div>
 
@@ -198,25 +198,25 @@
 <pre class="mermaid">
 flowchart TD
     subgraph CI["Bitbucket Pipelines (cloud, 8 GB runner)"]
-        A["Pull request merged\ninto staging"] --> B["Pipeline starts for\nbranch staging"]
+        A["Pull request merged\ninto staging or main"] --> B["Pipeline starts for\nthat branch"]
         B --> C["Check variables:\nENV_DECRYPT_PASSPHRASE, BB_PUSH_TOKEN"]
-        C --> D["Decrypt deploy/env/staging.env.gpg\nto .env.production.local"]
+        C --> D["Decrypt deploy/env/(branch).env.gpg\nto .env.production.local"]
         D --> E["npm ci, then npm run build\n(prebuild + Turbopack next build)"]
         E --> F["Write release.json:\ncommit SHA, env SHA-256, Node version"]
         F --> G["Pack .next + release.json\ninto release.tar.gz\n(no .next/cache, no .env files)"]
-        G --> H["Force-push release.tar.gz as a\none-commit branch: staging-build"]
+        G --> H["Force-push release.tar.gz as a\none-commit branch:\n(branch)-build"]
         H --> I["Delete the decrypted env file"]
     end
-    I --> J["Operator runs on the server:\ndeploy-nextjs.sh stg --prebuilt"]
-    subgraph SRV["Staging server (private network)"]
-        J --> K["git pull --ff-only origin staging"]
-        K --> L["Clone staging-build into a temp folder\nand unpack release.tar.gz"]
+    I --> J["Operator runs on the server:\ndeploy-nextjs.sh stg or main --prebuilt"]
+    subgraph SRV["Staging or main server (private network)"]
+        J --> K["git pull --ff-only origin (branch)"]
+        K --> L["Clone (branch)-build into a temp folder\nand unpack release.tar.gz"]
         L --> M{"Commit equals HEAD?\nEnv hash equals the server file?\nNode major version equal?"}
         M -- "no" --> N["Stop with a clear message\nThe running build is untouched"]
         M -- "yes" --> O["Move .next to .next.old\nPut the new .next in place"]
         O --> P["pm2 restart --update-env\nthen pm2 save"]
     end
-    P --> Q(("Staging serves the\nTurbopack build"))
+    P --> Q(("The site serves the\nTurbopack build"))
     classDef ok fill:#D3F3E1,stroke:#15803D,color:#1A2638
     classDef bad fill:#FBDADA,stroke:#B91C1C,color:#1A2638
     class Q ok
@@ -230,11 +230,11 @@ flowchart TD
         <table>
           <thead><tr><th>Part</th><th>Where</th><th>What it does</th></tr></thead>
           <tbody>
-            <tr><td>Pipeline</td><td><code>bitbucket-pipelines.yml</code> in the Next.js repo, branch <code>staging</code></td><td>Decrypts the env file, builds, packages and publishes the build.</td></tr>
-            <tr><td>Encrypted env file</td><td><code>deploy/env/staging.env.gpg</code> in the Next.js repo</td><td>The staging <code>.env.production.local</code>, encrypted with GnuPG (AES-256, salted and iterated key derivation). The build needs the real values because some are baked into <code>.next</code>.</td></tr>
+            <tr><td>Pipeline</td><td><code>bitbucket-pipelines.yml</code> in the Next.js repo, branches <code>staging</code> and <code>main</code></td><td>Decrypts the env file, builds, packages and publishes the build. Both branches share one step definition (a YAML anchor); the branch name selects the env file and the build branch, and <code>main</code> uses the <code>production</code> deployment.</td></tr>
+            <tr><td>Encrypted env file</td><td><code>deploy/env/staging.env.gpg</code> and <code>deploy/env/main.env.gpg</code> in the Next.js repo</td><td>The <code>.env.production.local</code> of each environment, encrypted with GnuPG (AES-256, salted and iterated key derivation). The build needs the real values because some are baked into <code>.next</code>.</td></tr>
             <tr><td>Crypto helper</td><td><code>scripts/env-crypt.sh</code></td><td>Encrypts and decrypts with a passphrase read from <code>ENV_DECRYPT_PASSPHRASE</code> or a hidden prompt, passed through stdin so it never shows in process lists or logs.</td></tr>
             <tr><td>Env sync script</td><td><code>scripts/sync-env.sh &lt;stg|main&gt;</code></td><td>Refreshes the encrypted file from the server's current <code>.env.production.local</code> and publishes it for a pull request.</td></tr>
-            <tr><td>Build branch</td><td><code>staging-build</code></td><td>A one-commit branch holding a single file, <code>release.tar.gz</code> (<code>.next</code> and <code>release.json</code>), overwritten by every pipeline run.</td></tr>
+            <tr><td>Build branch</td><td><code>staging-build</code> and <code>main-build</code></td><td>One-commit branches, each holding a single file, <code>release.tar.gz</code> (<code>.next</code> and <code>release.json</code>), overwritten by every pipeline run of its source branch.</td></tr>
             <tr><td>Deploy option</td><td><code>deploy-nextjs.sh &lt;env&gt; --prebuilt</code> (<code>scripts/deploy-nextjs.sh</code> in the <code>viecoi_nextjs</code> repository)</td><td>Replaces <code>npm run build</code> with fetch, verify, swap and restart.</td></tr>
           </tbody>
         </table>
@@ -249,12 +249,12 @@ flowchart TD
         <table>
           <thead><tr><th>#</th><th>Step</th><th>What happens</th><th>Why</th></tr></thead>
           <tbody>
-            <tr><td>1</td><td>Trigger</td><td>A push or merge to <code>staging</code> starts the branch pipeline. The step uses the <code>staging</code> deployment (so it can read that deployment's variables), an 8 GB runner (<code>size: 2x</code>), a 30-minute limit and an npm cache.</td><td>A Turbopack compile needs ~3 GiB and the later phases were never measured, so there is headroom. Only <code>staging</code> triggers it; pushing <code>staging-build</code> does not start another run.</td></tr>
+            <tr><td>1</td><td>Trigger</td><td>A push or merge to <code>staging</code> or <code>main</code> starts the branch pipeline. The step uses the <code>staging</code> deployment for <code>staging</code> and the <code>production</code> deployment for <code>main</code> (so it can read that deployment's variables), an 8 GB runner (<code>size: 2x</code>), a 30-minute limit and an npm cache.</td><td>A Turbopack compile needs ~3 GiB and the later phases were never measured, so there is headroom. Only <code>staging</code> and <code>main</code> trigger it; pushing <code>staging-build</code> or <code>main-build</code> does not start another run.</td></tr>
             <tr><td>2</td><td>Check variables</td><td>Fails at once with a clear message if <code>ENV_DECRYPT_PASSPHRASE</code> or <code>BB_PUSH_TOKEN</code> is missing.</td><td>A half-configured run would waste a full build.</td></tr>
-            <tr><td>3</td><td>Decrypt the env file</td><td><code>scripts/env-crypt.sh decrypt deploy/env/staging.env.gpg .env.production.local</code>. The SHA-256 of the decrypted file is kept for the manifest.</td><td>Next.js reads <code>.env.production.local</code> for a production build. A wrong passphrase or a damaged file stops the run, because GnuPG checks integrity.</td></tr>
+            <tr><td>3</td><td>Decrypt the env file</td><td><code>scripts/env-crypt.sh decrypt deploy/env/&lt;branch&gt;.env.gpg .env.production.local</code>, where the branch is <code>staging</code> or <code>main</code>. The SHA-256 of the decrypted file is kept for the manifest.</td><td>Next.js reads <code>.env.production.local</code> for a production build. A wrong passphrase or a damaged file stops the run, because GnuPG checks integrity.</td></tr>
             <tr><td>4</td><td>Install and build</td><td><code>npm ci</code>, then <code>npm run build</code> in a Node 20 image. The build script runs <code>prebuild</code> first (it generates git-ignored CSS and TS files), then the default Turbopack <code>next build</code>.</td><td>Same Node major version as the server, so the build runs on the server unchanged. Build-time values (<code>NEXT_PUBLIC_*</code> and the <code>VIECOI_*</code> switches read by <code>next.config.ts</code>) are baked in here.</td></tr>
             <tr><td>5</td><td>Package</td><td>Writes <code>release.json</code> (commit SHA, SHA-256 of the env file, Node version, build time) and packs <code>.next</code> (without <code>.next/cache</code>) plus <code>release.json</code> into <code>release.tar.gz</code>. Every <code>.env*</code> file is excluded.</td><td>The manifest travels inside the archive, so the branch holds exactly one file. The build cache is large and not needed to run.</td></tr>
-            <tr><td>6</td><td>Publish</td><td>Creates a fresh one-commit git repository holding only <code>release.tar.gz</code> and force-pushes it to <code>staging-build</code> using <code>BB_PUSH_TOKEN</code>.</td><td>No history builds up, <code>staging</code> is never written to, and the file name never changes. A Secured variable is masked in the logs.</td></tr>
+            <tr><td>6</td><td>Publish</td><td>Creates a fresh one-commit git repository holding only <code>release.tar.gz</code> and force-pushes it to <code>&lt;branch&gt;-build</code> using <code>BB_PUSH_TOKEN</code>.</td><td>No history builds up, the source branch is never written to, and the file name never changes. A Secured variable is masked in the logs.</td></tr>
             <tr><td>7</td><td>Clean up</td><td>An <code>after-script</code> deletes the decrypted env file. The step keeps <code>release.json</code> as an artifact.</td><td>The plain env file never outlives the build. The artifact is only a build record.</td></tr>
           </tbody>
         </table>
@@ -266,8 +266,8 @@ flowchart TD
           <thead><tr><th>#</th><th>Step</th><th>What happens</th></tr></thead>
           <tbody>
             <tr><td>1</td><td>Guard and preflight</td><td>Takes the per-app deploy lock and checks that git, node, npm and pm2 exist and that Node is new enough.</td></tr>
-            <tr><td>2</td><td>Update the source</td><td>Switches to <code>staging</code> if needed, discards local edits, and runs <code>git pull --ff-only origin staging</code>.</td></tr>
-            <tr><td>3</td><td>Fetch the build</td><td>Clones <code>staging-build</code> (depth 1) into a temporary folder using the server's normal git access, then unpacks <code>release.tar.gz</code> into a staging folder inside the app directory. The temporary clone is removed at the end, so no package piles up in the app's <code>.git</code> on a disk that is 91% full.</td></tr>
+            <tr><td>2</td><td>Update the source</td><td>Switches to the deploy branch (<code>staging</code> for <code>stg</code>, <code>main</code> for <code>main</code>) if needed, discards local edits, and runs <code>git pull --ff-only origin &lt;branch&gt;</code>.</td></tr>
+            <tr><td>3</td><td>Fetch the build</td><td>Clones <code>&lt;branch&gt;-build</code> (<code>staging-build</code> or <code>main-build</code>; the <code>PREBUILT_BRANCH</code> variable overrides it) with depth 1 into a temporary folder using the server's normal git access, then unpacks <code>release.tar.gz</code> into a staging folder inside the app directory. The temporary clone is removed at the end, so no package piles up in the app's <code>.git</code> on a disk that is 91% full.</td></tr>
             <tr><td>4</td><td>Verify</td><td>Runs the four checks in the next table. Any failure stops the run before the running build is touched.</td></tr>
             <tr><td>5</td><td>Swap</td><td>Removes the old <code>.next.old</code>, moves the current <code>.next</code> to <code>.next.old</code> and moves the new <code>.next</code> into place.</td></tr>
             <tr><td>6</td><td>Restart</td><td><code>pm2 restart --update-env</code>, then <code>pm2 save</code>, then prints the PM2 status. With <code>-H</code> it runs <code>npm ci</code> first and replaces the PM2 process.</td></tr>
@@ -331,10 +331,10 @@ flowchart TD
         <table>
           <thead><tr><th>Where</th><th>Name</th><th>Value</th><th>Secured</th></tr></thead>
           <tbody>
-            <tr><td>Bitbucket, deployment <code>staging</code></td><td><code>BB_PUSH_TOKEN</code></td><td>A repository access token with the single scope <b>Repositories: Write</b>. The pipeline uses it to force-push <code>staging-build</code>. If branch permissions are on, allow this token to force-push that branch.</td><td><span class="yes">Yes</span></td></tr>
-            <tr><td>Bitbucket, deployment <code>staging</code></td><td><code>ENV_DECRYPT_PASSPHRASE</code></td><td>The passphrase of <code>deploy/env/staging.env.gpg</code>: long and random, for example from <code>openssl rand -base64 48</code>. Use a different one for each environment.</td><td><span class="yes">Yes</span></td></tr>
+            <tr><td>Bitbucket, deployments <code>staging</code> and <code>production</code> (set in each)</td><td><code>BB_PUSH_TOKEN</code></td><td>A repository access token with the single scope <b>Repositories: Write</b>. The pipeline uses it to force-push <code>staging-build</code> and <code>main-build</code>. If branch permissions are on, allow this token to force-push those branches.</td><td><span class="yes">Yes</span></td></tr>
+            <tr><td>Bitbucket, deployments <code>staging</code> and <code>production</code> (set in each)</td><td><code>ENV_DECRYPT_PASSPHRASE</code></td><td>The passphrase of <code>deploy/env/staging.env.gpg</code> (staging) or <code>deploy/env/main.env.gpg</code> (production): long and random, for example from <code>openssl rand -base64 48</code>. Use a different one for each environment.</td><td><span class="yes">Yes</span></td></tr>
             <tr><td>Bitbucket, automatic</td><td><code>BITBUCKET_WORKSPACE</code>, <code>BITBUCKET_REPO_SLUG</code></td><td>Set by Bitbucket for every run. Nothing to configure.</td><td><span class="no">–</span></td></tr>
-            <tr><td>Staging server</td><td>–</td><td>Nothing new. <code>--prebuilt</code> clones <code>staging-build</code> with the same git access that <code>git pull</code> already uses. Its <code>.env.production.local</code> must stay identical to the decrypted file.</td><td><span class="no">–</span></td></tr>
+            <tr><td>Staging and main servers</td><td>–</td><td>Nothing new. <code>--prebuilt</code> clones <code>staging-build</code> or <code>main-build</code> with the same git access that <code>git pull</code> already uses. Its <code>.env.production.local</code> must stay identical to the decrypted file.</td><td><span class="no">–</span></td></tr>
             <tr><td>Your laptop, for <code>sync-env.sh</code></td><td>prompts</td><td>The server sudo password and the encryption passphrase, both asked as hidden input. The SSH client asks for your key passphrase itself. They can be supplied through <code>SYNC_SUDO_PASSWORD</code> and <code>ENV_DECRYPT_PASSPHRASE</code> for automation.</td><td><span class="no">–</span></td></tr>
           </tbody>
         </table>
@@ -343,7 +343,7 @@ flowchart TD
       <h3>How to run it</h3>
       <div class="card">
         <h3>A normal release</h3>
-        <p>1. Merge the pull request into <code>staging</code>. 2. Wait until the Bitbucket pipeline is green. 3. On the server, from the app folder, run <code>scripts/deploy-nextjs.sh stg --prebuilt</code> (add <code>--dryrun</code> first to see the plan). 4. Check <code>pm2 ls</code> and open the staging site.</p>
+        <p>1. Merge the pull request into <code>staging</code> (or <code>main</code>). 2. Wait until the Bitbucket pipeline is green. 3. On the server, from the app folder, run <code>scripts/deploy-nextjs.sh stg --prebuilt</code> (or <code>main --prebuilt</code> for the main server) (add <code>--dryrun</code> first to see the plan). 4. Check <code>pm2 ls</code> and open the site.</p>
         <h3>When the server's env file changes</h3>
         <p>1. Edit <code>.env.production.local</code> on the server. 2. Run <code>bash scripts/sync-env.sh stg</code> and merge the pull request it prepared. 3. Let the pipeline rebuild. 4. Deploy as above. If you skip step 2, the deploy stops at the env check on purpose.</p>
         <h3>When dependencies changed</h3>
@@ -363,10 +363,10 @@ flowchart TD
       </div>
 
       <h3>Limits and open points</h3>
-      <div class="callout assume"><span class="dot">⚠</span><p><span class="badge b-assume">Caveat</span> The server's git access must be able to clone <code>staging-build</code> in a fresh temporary repository. That works if the server reaches the repository through its <code>origin</code> URL with an SSH key or embedded credentials. It would fail if the access exists only as a credential helper configured inside the app's own <code>.git/config</code>. This is not checked yet.</p></div>
-      <div class="callout stale"><span class="dot">✗</span><p><span class="badge b-stale">Warning</span> The build minutes quota (2,500 per month on Bitbucket Standard) is shared by every merge into <code>staging</code>, and the <code>2x</code> size counts double. The pipeline duration is not recorded yet, so the number of merges per month this allows is unknown. Measure one run first, then set a merge habit (see the warning at the top of the Solution).</p></div>
+      <div class="callout assume"><span class="dot">⚠</span><p><span class="badge b-assume">Caveat</span> The server's git access must be able to clone <code>staging-build</code> and <code>main-build</code> in a fresh temporary repository. That works if the server reaches the repository through its <code>origin</code> URL with an SSH key or embedded credentials. It would fail if the access exists only as a credential helper configured inside the app's own <code>.git/config</code>. This is not checked yet.</p></div>
+      <div class="callout stale"><span class="dot">✗</span><p><span class="badge b-stale">Warning</span> The build minutes quota (2,500 per month on Bitbucket Standard) is shared by every merge into <code>staging</code> and <code>main</code>, and the <code>2x</code> size counts double. The pipeline duration is not recorded yet, so the number of merges per month this allows is unknown. Measure one run first, then set a merge habit (see the warning at the top of the Solution).</p></div>
       <div class="callout assume"><span class="dot">⚠</span><p><span class="badge b-assume">Caveat</span> Every force-push leaves the previous package as unreachable data in the Bitbucket repository until Bitbucket cleans it up. Watch the repository size.</p></div>
-      <div class="callout assume"><span class="dot">⚠</span><p><span class="badge b-assume">Caveat</span> Only the staging app is set up. The <code>main</code> environment and the Kohei app need their own pipeline, build branch and encrypted file (the sync script already supports <code>main</code>), and they should use a different passphrase.</p></div>
+      <div class="callout assume"><span class="dot">⚠</span><p><span class="badge b-assume">Caveat</span> The pipeline file now covers <code>staging</code> and <code>main</code>, but the <code>main</code> path has not run yet. Before the first run, <code>deploy/env/main.env.gpg</code> must exist (create it with <code>sync-env.sh main</code> or <code>env-crypt.sh</code>), the <code>production</code> deployment needs its own <code>BB_PUSH_TOKEN</code> and <code>ENV_DECRYPT_PASSPHRASE</code> (a different passphrase from staging), and <code>deploy-nextjs.sh main --prebuilt</code> must be installed from the version that defaults to <code>main-build</code>. The Kohei app still needs its own pipeline, build branch and encrypted file.</p></div>
       <div class="callout"><span class="dot">○</span><p><span class="badge b-open">Open</span> The pipeline's total duration and the time of a <code>--prebuilt</code> deploy have not been recorded. The expectations below are targets.</p></div>
     </section>
 
@@ -389,9 +389,9 @@ flowchart TD
       <p class="section-note">Draft, to be confirmed with the ticket owner.</p>
       <div class="card">
         <h3>In scope</h3>
-        <p>The staging app's build and release path: <code>bitbucket-pipelines.yml</code>, the encrypted env file <code>deploy/env/staging.env.gpg</code>, <code>scripts/env-crypt.sh</code>, <code>scripts/sync-env.sh</code>, the <code>--prebuilt</code> option of <code>scripts/deploy-nextjs.sh</code> (<code>viecoi_nextjs</code> repository), the <code>staging-build</code> and <code>staging-sync-env</code> branches, and the Bitbucket variables and access token they need.</p>
+        <p>The staging and main apps' build and release path: <code>bitbucket-pipelines.yml</code>, the encrypted env files <code>deploy/env/staging.env.gpg</code> and <code>deploy/env/main.env.gpg</code>, <code>scripts/env-crypt.sh</code>, <code>scripts/sync-env.sh</code>, the <code>--prebuilt</code> option of <code>scripts/deploy-nextjs.sh</code> (<code>viecoi_nextjs</code> repository), the <code>staging-build</code>, <code>main-build</code>, <code>staging-sync-env</code> and <code>main-sync-env</code> branches, and the Bitbucket variables and access token they need.</p>
         <h3>Out of scope</h3>
-        <p>Finding why the server's Turbopack build needs ~15 GiB, tuning memory on the server (memory caps, build settings, job schedules, more RAM), the <code>main</code> environment and the Kohei app (they follow the same pattern later, each with its own pipeline, branch and encrypted file), PHP-FPM and queue-worker tuning, and the staging API.</p>
+        <p>Finding why the server's Turbopack build needs ~15 GiB, tuning memory on the server (memory caps, build settings, job schedules, more RAM), the Kohei app (it follows the same pattern later, with its own pipeline, branch and encrypted file), PHP-FPM and queue-worker tuning, and the staging API.</p>
       </div>
     </section>
 
@@ -401,8 +401,8 @@ flowchart TD
       <div class="callout assume"><span class="dot">⚠</span><p><span class="badge b-assume">Caveat</span> The local reproduction ran on Windows, one run per case, with fake cache files, only up to "Compiled successfully", and only on the staging branch. It shows that the code is fine; it cannot show what is different on the server. The later build phases (TypeScript, page collection, tracing) were not measured anywhere.</p></div>
       <div class="callout assume"><span class="dot">⚠</span><p><span class="badge b-assume">Caveat</span> No peak-memory figure exists for a Turbopack build on the server, and no build log was kept for the Nov 27 kill (its numbers come from the kernel record).</p></div>
       <div class="callout assume"><span class="dot">⚠</span><p><span class="badge b-assume">Caveat</span> The PM2 process for staging shows 9,972 restarts, yet it has been up for 22 hours with no unstable restarts; the counter is unexplained. The running staging server also logs repeated <code>MaxListenersExceededWarning</code> (Gzip) messages.</p></div>
-      <div class="callout"><span class="dot">○</span><p><span class="badge b-open">Open</span> <b>First end-to-end release.</b> Run <code>deploy-nextjs.sh stg --prebuilt</code> on the server after a green pipeline, check that the server can clone <code>staging-build</code>, and run <code>sync-env.sh stg</code> against the real server once. Record the pipeline and deploy durations.</p></div>
-      <div class="callout"><span class="dot">○</span><p><span class="badge b-open">Open</span> <b>Extend to <code>main</code> and to the Kohei app.</b> Each needs its own pipeline, build branch, encrypted env file and passphrase. The Kohei app's branch, deploy path and build data have not been measured.</p></div>
+      <div class="callout"><span class="dot">○</span><p><span class="badge b-open">Open</span> <b>First end-to-end release.</b> Run <code>deploy-nextjs.sh stg --prebuilt</code> on the server after a green pipeline, check that the server can clone <code>staging-build</code>, repeat for <code>main --prebuilt</code> and <code>main-build</code>, and run <code>sync-env.sh stg</code> against the real server once. Record the pipeline and deploy durations.</p></div>
+      <div class="callout"><span class="dot">○</span><p><span class="badge b-open">Open</span> <b>Extend to the Kohei app.</b> It needs its own pipeline, build branch, encrypted env file and passphrase. The Kohei app's branch, deploy path and build data have not been measured.</p></div>
       <div class="callout"><span class="dot">○</span><p><span class="badge b-open">Open</span> <b>Identify the orphaned Next.js instance and the data batch.</b> For the orphan (finding 14): its parent process, who started it, whether nginx or any client still uses port 3113, and whether another PM2 home manages it. For the batch (finding 15): how it is started, how long it runs, whether it recurs, and who owns it.</p></div>
       <div class="callout"><span class="dot">○</span><p><span class="badge b-open">Open</span> <b>The root cause on the server.</b> Why the same code needs ~15 GiB there and ~3 GiB elsewhere is still unexplained (see Root Cause). It no longer blocks the release path, but it still affects the server's tight memory.</p></div>
     </section>

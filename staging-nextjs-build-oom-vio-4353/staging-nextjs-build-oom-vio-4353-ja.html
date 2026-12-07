@@ -15,7 +15,7 @@
     <div class="nav-brand">
       <div class="nav-brand-label">VIO-4353</div>
       <div class="nav-brand-title">STAGING の Next.js<br>ビルド OOM</div>
-      <div class="nav-brand-sub"><time datetime="2026-11-27T16:03:00+07:00">作成: 2026-11-27 16:03</time><time datetime="2026-12-01T14:10:00+07:00">更新: 2026-12-01 14:10</time></div>
+      <div class="nav-brand-sub"><time datetime="2026-11-27T16:03:00+07:00">作成: 2026-11-27 16:03</time><time datetime="2026-12-07T18:43:00+07:00">更新: 2026-12-07 18:43</time></div>
     </div>
     <a href="#overview">概要</a>
     <div class="nav-section-label">調査</div>
@@ -183,11 +183,11 @@
 
       <div class="callout verified"><span class="dot">✓</span><p><span class="badge b-verified">確認済み</span> パイプラインのビルド工程（env ファイルの復号、<code>npm ci</code>、既定の Turbopack <code>next build</code>）が Bitbucket 上で成功しています（チケット担当者の報告による）。</p></div>
       <div class="callout assume"><span class="dot">⚠</span><p><span class="badge b-assume">エンドツーエンドでは未実行</span> サーバー側（<code>deploy-nextjs.sh stg --prebuilt</code>）と env 同期スクリプトは、ローカルの擬似リポジトリを使ったオフラインでのテストのみです。実際のサーバーで実行した記録はまだありません。</p></div>
-      <div class="callout stale"><span class="dot">✗</span><p><span class="badge b-stale">警告: ビルド時間</span> <b><code>staging</code> へのマージのたびに Pipelines のビルドが実行され</b>、Bitbucket Standard プランの月間 <b>2,500 ビルド分</b>の枠を消費します。さらに <code>2x</code> サイズは 2 倍で計上されます（ビルド 1 分につき 2 分）。ビルドが必要なときだけマージし、小さな変更は 1 回のマージにまとめ、Bitbucket（ワークスペース設定の Plan details）で使用量を確認してください。枠を使い切るとビルドが止まるか有料になり、リリース経路も止まります。</p></div>
+      <div class="callout stale"><span class="dot">✗</span><p><span class="badge b-stale">警告: ビルド時間</span> <b><code>staging</code> または <code>main</code> へのマージのたびに Pipelines のビルドが実行され</b>（両ブランチは同じ工程を使う）、Bitbucket Standard プランの月間 <b>2,500 ビルド分</b>の枠を消費します。さらに <code>2x</code> サイズは 2 倍で計上されます（ビルド 1 分につき 2 分）。ビルドが必要なときだけマージし、小さな変更は 1 回のマージにまとめ、Bitbucket（ワークスペース設定の Plan details）で使用量を確認してください。枠を使い切るとビルドが止まるか有料になり、リリース経路も止まります。</p></div>
 
       <div class="card">
         <h3>要点</h3>
-        <p>STAGING サーバーでは Next.js をビルドできません。Turbopack ビルドは同サーバーで約 15 GiB を必要としますが、通常のマシンでは約 3 GiB で済みます。そこで、サーバーでのビルドをやめます。Bitbucket のパイプラインがクリーンなコンテナでアプリをビルドし、結果を 1 つのファイル <code>release.tar.gz</code> にまとめて、専用ブランチ <code>staging-build</code> へ push します。サーバーでは 1 つのコマンドでそのブランチを取得し、パッケージがこれから動かすコードと設定に本当に対応しているかを確認してから、<code>.next</code> として入れ替え、PM2 を再起動します。サーバーが行うのは軽い作業（git、展開、再起動）だけなので、ビルドが OOM キラーに止められることはなくなります。</p>
+        <p>STAGING サーバーでは Next.js をビルドできません。Turbopack ビルドは同サーバーで約 15 GiB を必要としますが、通常のマシンでは約 3 GiB で済みます。そこで、サーバーでのビルドをやめます。Bitbucket のパイプラインがクリーンなコンテナでアプリをビルドし、結果を 1 つのファイル <code>release.tar.gz</code> にまとめて、環境ごとの専用ブランチ（STAGING は <code>staging-build</code>、main は <code>main-build</code>）へ push します。サーバーでは 1 つのコマンドでそのブランチを取得し、パッケージがこれから動かすコードと設定に本当に対応しているかを確認してから、<code>.next</code> として入れ替え、PM2 を再起動します。サーバーが行うのは軽い作業（git、展開、再起動）だけなので、ビルドが OOM キラーに止められることはなくなります。</p>
         <p>STAGING サーバーはプライベートネットワーク内にあるため、クラウド上のパイプラインから接続できません。そのため、パイプラインは <b>Bitbucket へ push するだけ</b>で、サーバーが通常の git アクセスで <b>Bitbucket から pull</b> します。サーバーの認証情報を Bitbucket に保存する必要はなく、VPN や外部からの接続許可も不要です。</p>
       </div>
 
@@ -198,25 +198,25 @@
 <pre class="mermaid">
 flowchart TD
     subgraph CI["Bitbucket Pipelines（クラウド、8 GB ランナー）"]
-        A["プルリクエストを\nstaging にマージ"] --> B["staging ブランチの\nパイプラインが開始"]
+        A["プルリクエストを\nstaging または main にマージ"] --> B["そのブランチの\nパイプラインが開始"]
         B --> C["変数を確認：\nENV_DECRYPT_PASSPHRASE、BB_PUSH_TOKEN"]
-        C --> D["deploy/env/staging.env.gpg を復号して\n.env.production.local にする"]
+        C --> D["deploy/env/(ブランチ名).env.gpg を復号して\n.env.production.local にする"]
         D --> E["npm ci のあと npm run build\n（prebuild + Turbopack の next build）"]
         E --> F["release.json を作成：\nコミット SHA、env の SHA-256、Node バージョン"]
         F --> G[".next と release.json を\nrelease.tar.gz にまとめる\n（.next/cache と .env 系は除外）"]
-        G --> H["release.tar.gz を 1 コミットだけの\nブランチ staging-build に強制 push"]
+        G --> H["release.tar.gz を 1 コミットだけの\nブランチ (ブランチ名)-build に強制 push"]
         H --> I["復号した env ファイルを削除"]
     end
-    I --> J["サーバーで担当者が実行：\ndeploy-nextjs.sh stg --prebuilt"]
-    subgraph SRV["STAGING サーバー（プライベートネットワーク）"]
-        J --> K["git pull --ff-only origin staging"]
-        K --> L["staging-build を一時フォルダーに clone し\nrelease.tar.gz を展開"]
+    I --> J["サーバーで担当者が実行：\ndeploy-nextjs.sh stg または main --prebuilt"]
+    subgraph SRV["STAGING または main のサーバー（プライベートネットワーク）"]
+        J --> K["git pull --ff-only origin (ブランチ名)"]
+        K --> L["(ブランチ名)-build を一時フォルダーに clone し\nrelease.tar.gz を展開"]
         L --> M{"コミットが HEAD と一致？\nenv ハッシュがサーバーのファイルと一致？\nNode のメジャーバージョンが一致？"}
         M -- "いいえ" --> N["分かりやすいメッセージで停止\n稼働中のビルドには触れない"]
         M -- "はい" --> O[".next を .next.old に移動\n新しい .next を配置"]
         O --> P["pm2 restart --update-env\nそのあと pm2 save"]
     end
-    P --> Q(("STAGING が Turbopack\nビルドで稼働"))
+    P --> Q(("サイトが Turbopack\nビルドで稼働"))
     classDef ok fill:#D3F3E1,stroke:#15803D,color:#1A2638
     classDef bad fill:#FBDADA,stroke:#B91C1C,color:#1A2638
     class Q ok
@@ -230,11 +230,11 @@ flowchart TD
         <table>
           <thead><tr><th>要素</th><th>場所</th><th>役割</th></tr></thead>
           <tbody>
-            <tr><td>パイプライン</td><td>Next.js リポジトリの <code>bitbucket-pipelines.yml</code>（<code>staging</code> ブランチ）</td><td>env ファイルを復号し、ビルドし、パッケージ化して公開する。</td></tr>
-            <tr><td>暗号化した env ファイル</td><td>Next.js リポジトリの <code>deploy/env/staging.env.gpg</code></td><td>STAGING の <code>.env.production.local</code> を GnuPG（AES-256、ソルトと反復付き鍵導出）で暗号化したもの。一部の値は <code>.next</code> に埋め込まれるため、ビルドには実際の値が必要。</td></tr>
+            <tr><td>パイプライン</td><td>Next.js リポジトリの <code>bitbucket-pipelines.yml</code>（<code>staging</code> と <code>main</code> ブランチ）</td><td>env ファイルを復号し、ビルドし、パッケージ化して公開する。両ブランチは 1 つの工程定義（YAML アンカー）を共有し、ブランチ名で env ファイルとビルド用ブランチが決まり、<code>main</code> は <code>production</code> デプロイを使う。</td></tr>
+            <tr><td>暗号化した env ファイル</td><td>Next.js リポジトリの <code>deploy/env/staging.env.gpg</code> と <code>deploy/env/main.env.gpg</code></td><td>各環境の <code>.env.production.local</code> を GnuPG（AES-256、ソルトと反復付き鍵導出）で暗号化したもの。一部の値は <code>.next</code> に埋め込まれるため、ビルドには実際の値が必要。</td></tr>
             <tr><td>暗号化ヘルパー</td><td><code>scripts/env-crypt.sh</code></td><td><code>ENV_DECRYPT_PASSPHRASE</code> または非表示のプロンプトから読んだパスフレーズで暗号化・復号する。標準入力で渡すため、プロセス一覧やログに現れない。</td></tr>
             <tr><td>env 同期スクリプト</td><td><code>scripts/sync-env.sh &lt;stg|main&gt;</code></td><td>サーバーの現在の <code>.env.production.local</code> から暗号化ファイルを更新し、プルリクエスト用に公開する。</td></tr>
-            <tr><td>ビルド用ブランチ</td><td><code>staging-build</code></td><td>1 つのファイル <code>release.tar.gz</code>（<code>.next</code> と <code>release.json</code>）だけを持つ 1 コミットのブランチ。パイプラインの実行ごとに上書きされる。</td></tr>
+            <tr><td>ビルド用ブランチ</td><td><code>staging-build</code> と <code>main-build</code></td><td>それぞれ 1 つのファイル <code>release.tar.gz</code>（<code>.next</code> と <code>release.json</code>）だけを持つ 1 コミットのブランチ。元のブランチのパイプラインが実行されるたびに上書きされる。</td></tr>
             <tr><td>デプロイのオプション</td><td><code>deploy-nextjs.sh &lt;env&gt; --prebuilt</code>（<code>viecoi_nextjs</code> リポジトリの <code>scripts/deploy-nextjs.sh</code>）</td><td><code>npm run build</code> の代わりに、取得・検証・入れ替え・再起動を行う。</td></tr>
           </tbody>
         </table>
@@ -249,12 +249,12 @@ flowchart TD
         <table>
           <thead><tr><th>#</th><th>工程</th><th>内容</th><th>理由</th></tr></thead>
           <tbody>
-            <tr><td>1</td><td>トリガー</td><td><code>staging</code> への push またはマージでブランチのパイプラインが始まる。この工程は <code>staging</code> デプロイ（そのデプロイの変数を読むため）、8 GB のランナー（<code>size: 2x</code>）、30 分の制限、npm キャッシュを使う。</td><td>Turbopack のコンパイルは約 3 GiB で、後続の段階は未計測のため余裕を持たせる。起動するのは <code>staging</code> のみで、<code>staging-build</code> への push では再実行されない。</td></tr>
+            <tr><td>1</td><td>トリガー</td><td><code>staging</code> または <code>main</code> への push またはマージでブランチのパイプラインが始まる。この工程は、<code>staging</code> では <code>staging</code> デプロイ、<code>main</code> では <code>production</code> デプロイ（そのデプロイの変数を読むため）、8 GB のランナー（<code>size: 2x</code>）、30 分の制限、npm キャッシュを使う。</td><td>Turbopack のコンパイルは約 3 GiB で、後続の段階は未計測のため余裕を持たせる。起動するのは <code>staging</code> と <code>main</code> のみで、<code>staging-build</code> や <code>main-build</code> への push では再実行されない。</td></tr>
             <tr><td>2</td><td>変数の確認</td><td><code>ENV_DECRYPT_PASSPHRASE</code> または <code>BB_PUSH_TOKEN</code> がなければ、すぐに分かりやすいメッセージで失敗する。</td><td>設定が不完全なまま実行すると、ビルド 1 回分が無駄になる。</td></tr>
-            <tr><td>3</td><td>env ファイルの復号</td><td><code>scripts/env-crypt.sh decrypt deploy/env/staging.env.gpg .env.production.local</code>。復号したファイルの SHA-256 をマニフェスト用に保持する。</td><td>Next.js は本番ビルドで <code>.env.production.local</code> を読む。GnuPG が整合性を検査するため、誤ったパスフレーズや破損したファイルでは停止する。</td></tr>
+            <tr><td>3</td><td>env ファイルの復号</td><td><code>scripts/env-crypt.sh decrypt deploy/env/&lt;ブランチ名&gt;.env.gpg .env.production.local</code>（ブランチ名は <code>staging</code> または <code>main</code>）。復号したファイルの SHA-256 をマニフェスト用に保持する。</td><td>Next.js は本番ビルドで <code>.env.production.local</code> を読む。GnuPG が整合性を検査するため、誤ったパスフレーズや破損したファイルでは停止する。</td></tr>
             <tr><td>4</td><td>インストールとビルド</td><td>Node 20 のイメージで <code>npm ci</code>、続いて <code>npm run build</code>。ビルドスクリプトが先に <code>prebuild</code>（git 管理外の CSS と TS ファイルを生成）を実行し、その後に既定の Turbopack <code>next build</code> が走る。</td><td>サーバーと同じ Node のメジャーバージョンなので、ビルド結果はそのままサーバーで動く。ビルド時の値（<code>NEXT_PUBLIC_*</code> と、<code>next.config.ts</code> が読む <code>VIECOI_*</code> のスイッチ）はここで埋め込まれる。</td></tr>
             <tr><td>5</td><td>パッケージ化</td><td><code>release.json</code>（コミット SHA、env ファイルの SHA-256、Node バージョン、ビルド時刻）を作り、<code>.next</code>（<code>.next/cache</code> を除く）と <code>release.json</code> を <code>release.tar.gz</code> にまとめる。<code>.env*</code> はすべて除外する。</td><td>マニフェストはアーカイブの中に入るため、ブランチにはちょうど 1 ファイルだけが残る。ビルドキャッシュは大きく、実行には不要。</td></tr>
-            <tr><td>6</td><td>公開</td><td>新しい 1 コミットだけの git リポジトリを作り、<code>release.tar.gz</code> だけを入れて、<code>BB_PUSH_TOKEN</code> で <code>staging-build</code> に強制 push する。</td><td>履歴が溜まらず、<code>staging</code> には書き込まず、ファイル名も変わらない。Secured 変数はログでマスクされる。</td></tr>
+            <tr><td>6</td><td>公開</td><td>新しい 1 コミットだけの git リポジトリを作り、<code>release.tar.gz</code> だけを入れて、<code>BB_PUSH_TOKEN</code> で <code>&lt;ブランチ名&gt;-build</code> に強制 push する。</td><td>履歴が溜まらず、元のブランチには書き込まず、ファイル名も変わらない。Secured 変数はログでマスクされる。</td></tr>
             <tr><td>7</td><td>後片付け</td><td><code>after-script</code> が復号した env ファイルを削除する。この工程は <code>release.json</code> をアーティファクトとして残す。</td><td>平文の env ファイルはビルドより長く残らない。アーティファクトはビルドの記録にすぎない。</td></tr>
           </tbody>
         </table>
@@ -266,8 +266,8 @@ flowchart TD
           <thead><tr><th>#</th><th>工程</th><th>内容</th></tr></thead>
           <tbody>
             <tr><td>1</td><td>ガードと事前確認</td><td>アプリごとのデプロイロックを取得し、git・node・npm・pm2 の存在と Node のバージョンが十分に新しいかを確認する。</td></tr>
-            <tr><td>2</td><td>ソースの更新</td><td>必要なら <code>staging</code> に切り替え、ローカルの変更を破棄して、<code>git pull --ff-only origin staging</code> を実行する。</td></tr>
-            <tr><td>3</td><td>ビルドの取得</td><td>サーバーの通常の git アクセスで <code>staging-build</code> を一時フォルダーに浅く（depth 1）clone し、<code>release.tar.gz</code> をアプリのディレクトリ内の作業フォルダーに展開する。一時 clone は最後に削除されるため、使用率 91% のディスクで、アプリの <code>.git</code> にパッケージが溜まることはない。</td></tr>
+            <tr><td>2</td><td>ソースの更新</td><td>必要ならデプロイ用ブランチ（<code>stg</code> は <code>staging</code>、<code>main</code> は <code>main</code>）に切り替え、ローカルの変更を破棄して、<code>git pull --ff-only origin &lt;ブランチ名&gt;</code> を実行する。</td></tr>
+            <tr><td>3</td><td>ビルドの取得</td><td>サーバーの通常の git アクセスで <code>&lt;ブランチ名&gt;-build</code>（<code>staging-build</code> または <code>main-build</code>。<code>PREBUILT_BRANCH</code> 変数で上書き可）を一時フォルダーに浅く（depth 1）clone し、<code>release.tar.gz</code> をアプリのディレクトリ内の作業フォルダーに展開する。一時 clone は最後に削除されるため、使用率 91% のディスクで、アプリの <code>.git</code> にパッケージが溜まることはない。</td></tr>
             <tr><td>4</td><td>検証</td><td>次の表の 4 つの検査を行う。どれかに失敗すると、稼働中のビルドに触れる前に停止する。</td></tr>
             <tr><td>5</td><td>入れ替え</td><td>古い <code>.next.old</code> を削除し、現在の <code>.next</code> を <code>.next.old</code> に移動して、新しい <code>.next</code> を配置する。</td></tr>
             <tr><td>6</td><td>再起動</td><td><code>pm2 restart --update-env</code>、<code>pm2 save</code> の順に実行し、PM2 の状態を表示する。<code>-H</code> を付けると、先に <code>npm ci</code> を実行して PM2 プロセスを作り直す。</td></tr>
@@ -331,10 +331,10 @@ flowchart TD
         <table>
           <thead><tr><th>場所</th><th>名前</th><th>値</th><th>Secured</th></tr></thead>
           <tbody>
-            <tr><td>Bitbucket、<code>staging</code> デプロイ</td><td><code>BB_PUSH_TOKEN</code></td><td>スコープが <b>Repositories: Write</b> の 1 つだけのリポジトリアクセストークン。パイプラインが <code>staging-build</code> を強制 push するために使う。ブランチ権限が有効な場合は、このトークンに当該ブランチへの強制 push を許可する。</td><td><span class="yes">はい</span></td></tr>
-            <tr><td>Bitbucket、<code>staging</code> デプロイ</td><td><code>ENV_DECRYPT_PASSPHRASE</code></td><td><code>deploy/env/staging.env.gpg</code> のパスフレーズ。長いランダムな文字列（例：<code>openssl rand -base64 48</code>）。環境ごとに別のものを使う。</td><td><span class="yes">はい</span></td></tr>
+            <tr><td>Bitbucket、<code>staging</code> と <code>production</code> デプロイ（それぞれに設定）</td><td><code>BB_PUSH_TOKEN</code></td><td>スコープが <b>Repositories: Write</b> の 1 つだけのリポジトリアクセストークン。パイプラインが <code>staging-build</code> と <code>main-build</code> を強制 push するために使う。ブランチ権限が有効な場合は、このトークンにそれらのブランチへの強制 push を許可する。</td><td><span class="yes">はい</span></td></tr>
+            <tr><td>Bitbucket、<code>staging</code> と <code>production</code> デプロイ（それぞれに設定）</td><td><code>ENV_DECRYPT_PASSPHRASE</code></td><td><code>deploy/env/staging.env.gpg</code>（STAGING）または <code>deploy/env/main.env.gpg</code>（production）のパスフレーズ。長いランダムな文字列（例：<code>openssl rand -base64 48</code>）。環境ごとに別のものを使う。</td><td><span class="yes">はい</span></td></tr>
             <tr><td>Bitbucket、自動</td><td><code>BITBUCKET_WORKSPACE</code>、<code>BITBUCKET_REPO_SLUG</code></td><td>実行のたびに Bitbucket が設定する。設定不要。</td><td><span class="no">–</span></td></tr>
-            <tr><td>STAGING サーバー</td><td>–</td><td>新しく追加するものはない。<code>--prebuilt</code> は <code>git pull</code> と同じ git アクセスで <code>staging-build</code> を clone する。<code>.env.production.local</code> は復号したファイルと同一に保つ必要がある。</td><td><span class="no">–</span></td></tr>
+            <tr><td>STAGING と main のサーバー</td><td>–</td><td>新しく追加するものはない。<code>--prebuilt</code> は <code>git pull</code> と同じ git アクセスで <code>staging-build</code> または <code>main-build</code> を clone する。<code>.env.production.local</code> は復号したファイルと同一に保つ必要がある。</td><td><span class="no">–</span></td></tr>
             <tr><td>手元の PC（<code>sync-env.sh</code> 用）</td><td>プロンプト</td><td>サーバーの sudo パスワードと暗号化パスフレーズ。どちらも非表示で入力する。SSH の鍵パスフレーズは SSH クライアント自身が尋ねる。自動化では <code>SYNC_SUDO_PASSWORD</code> と <code>ENV_DECRYPT_PASSPHRASE</code> で渡せる。</td><td><span class="no">–</span></td></tr>
           </tbody>
         </table>
@@ -343,7 +343,7 @@ flowchart TD
       <h3>実行方法</h3>
       <div class="card">
         <h3>通常のリリース</h3>
-        <p>1. プルリクエストを <code>staging</code> にマージする。2. Bitbucket のパイプラインが成功するまで待つ。3. サーバーのアプリのフォルダで <code>scripts/deploy-nextjs.sh stg --prebuilt</code> を実行する（先に <code>--dryrun</code> を付けて計画を確認できる）。4. <code>pm2 ls</code> を確認し、STAGING サイトを開く。</p>
+        <p>1. プルリクエストを <code>staging</code>（または <code>main</code>）にマージする。2. Bitbucket のパイプラインが成功するまで待つ。3. サーバーのアプリのフォルダで <code>scripts/deploy-nextjs.sh stg --prebuilt</code>（main サーバーでは <code>main --prebuilt</code>）を実行する（先に <code>--dryrun</code> を付けて計画を確認できる）。4. <code>pm2 ls</code> を確認し、サイトを開く。</p>
         <h3>サーバーの env ファイルが変わったとき</h3>
         <p>1. サーバーの <code>.env.production.local</code> を編集する。2. <code>bash scripts/sync-env.sh stg</code> を実行し、用意されたプルリクエストをマージする。3. パイプラインに再ビルドさせる。4. 上記のとおりデプロイする。手順 2 を省くと、デプロイは env の検査で意図的に停止します。</p>
         <h3>依存パッケージが変わったとき</h3>
@@ -363,10 +363,10 @@ flowchart TD
       </div>
 
       <h3>制約と未解決点</h3>
-      <div class="callout assume"><span class="dot">⚠</span><p><span class="badge b-assume">注意</span> サーバーの git アクセスで、新しい一時リポジトリから <code>staging-build</code> を clone できる必要があります。サーバーが <code>origin</code> の URL を通して SSH 鍵または埋め込み認証情報でリポジトリに接続しているなら問題ありませんが、アクセスがアプリ自身の <code>.git/config</code> 内に設定された認証ヘルパーだけの場合は失敗します。まだ確認していません。</p></div>
-      <div class="callout stale"><span class="dot">✗</span><p><span class="badge b-stale">警告</span> ビルド時間の枠（Bitbucket Standard で月 2,500 分）は <code>staging</code> へのすべてのマージで共有され、<code>2x</code> サイズは 2 倍で計上されます。パイプラインの所要時間は未計測のため、月に何回マージできるかは不明です。まず 1 回分を計測し、そのうえでマージの運用ルールを決めてください（「解決策」冒頭の警告を参照）。</p></div>
+      <div class="callout assume"><span class="dot">⚠</span><p><span class="badge b-assume">注意</span> サーバーの git アクセスで、新しい一時リポジトリから <code>staging-build</code> と <code>main-build</code> を clone できる必要があります。サーバーが <code>origin</code> の URL を通して SSH 鍵または埋め込み認証情報でリポジトリに接続しているなら問題ありませんが、アクセスがアプリ自身の <code>.git/config</code> 内に設定された認証ヘルパーだけの場合は失敗します。まだ確認していません。</p></div>
+      <div class="callout stale"><span class="dot">✗</span><p><span class="badge b-stale">警告</span> ビルド時間の枠（Bitbucket Standard で月 2,500 分）は <code>staging</code> と <code>main</code> へのすべてのマージで共有され、<code>2x</code> サイズは 2 倍で計上されます。パイプラインの所要時間は未計測のため、月に何回マージできるかは不明です。まず 1 回分を計測し、そのうえでマージの運用ルールを決めてください（「解決策」冒頭の警告を参照）。</p></div>
       <div class="callout assume"><span class="dot">⚠</span><p><span class="badge b-assume">注意</span> 強制 push のたびに、直前のパッケージは到達不能なデータとして Bitbucket のリポジトリに残り、Bitbucket がクリーンアップするまで消えません。リポジトリのサイズに注意してください。</p></div>
-      <div class="callout assume"><span class="dot">⚠</span><p><span class="badge b-assume">注意</span> 設定済みなのは STAGING アプリだけです。<code>main</code> 環境と Kohei アプリには、それぞれ専用のパイプライン、ビルド用ブランチ、暗号化ファイルが必要です（同期スクリプトはすでに <code>main</code> に対応）。パスフレーズも別のものにしてください。</p></div>
+      <div class="callout assume"><span class="dot">⚠</span><p><span class="badge b-assume">注意</span> パイプラインのファイルは <code>staging</code> と <code>main</code> の両方に対応しましたが、<code>main</code> の経路はまだ実行していません。初回の実行前に、<code>deploy/env/main.env.gpg</code> が存在すること（<code>sync-env.sh main</code> または <code>env-crypt.sh</code> で作成）、<code>production</code> デプロイに専用の <code>BB_PUSH_TOKEN</code> と <code>ENV_DECRYPT_PASSPHRASE</code>（STAGING とは別のパスフレーズ）を設定すること、<code>deploy-nextjs.sh main --prebuilt</code> が <code>main-build</code> を既定にする版でインストールされていることが必要です。Kohei アプリには引き続き専用のパイプライン、ビルド用ブランチ、暗号化ファイルが必要です。</p></div>
       <div class="callout"><span class="dot">○</span><p><span class="badge b-open">未解決</span> パイプライン全体の所要時間と、<code>--prebuilt</code> デプロイの所要時間は記録されていません。下の期待する結果は目標です。</p></div>
     </section>
 
@@ -389,9 +389,9 @@ flowchart TD
       <p class="section-note">ドラフトです。チケット担当者と確認して確定します。</p>
       <div class="card">
         <h3>対象</h3>
-        <p>STAGING アプリのビルドとリリースの経路：<code>bitbucket-pipelines.yml</code>、暗号化した env ファイル <code>deploy/env/staging.env.gpg</code>、<code>scripts/env-crypt.sh</code>、<code>scripts/sync-env.sh</code>、<code>deploy-nextjs.sh</code> の <code>scripts/deploy-nextjs.sh</code>（<code>viecoi_nextjs</code> リポジトリ）の <code>--prebuilt</code> オプション、<code>staging-build</code> と <code>staging-sync-env</code> のブランチ、およびそれらに必要な Bitbucket の変数とアクセストークン。</p>
+        <p>STAGING と main アプリのビルドとリリースの経路：<code>bitbucket-pipelines.yml</code>、暗号化した env ファイル <code>deploy/env/staging.env.gpg</code> と <code>deploy/env/main.env.gpg</code>、<code>scripts/env-crypt.sh</code>、<code>scripts/sync-env.sh</code>、<code>deploy-nextjs.sh</code> の <code>scripts/deploy-nextjs.sh</code>（<code>viecoi_nextjs</code> リポジトリ）の <code>--prebuilt</code> オプション、<code>staging-build</code>、<code>main-build</code>、<code>staging-sync-env</code>、<code>main-sync-env</code> のブランチ、およびそれらに必要な Bitbucket の変数とアクセストークン。</p>
         <h3>対象外</h3>
-        <p>サーバーの Turbopack ビルドがなぜ約 15 GiB を必要とするかの究明、サーバー上のメモリ調整（メモリ上限、ビルド設定、ジョブのスケジュール、RAM 増設）、<code>main</code> 環境と Kohei アプリ（のちに同じ方式で、それぞれ専用のパイプライン、ブランチ、暗号化ファイルを用意する）、PHP-FPM とキューワーカーのチューニング、STAGING の API。</p>
+        <p>サーバーの Turbopack ビルドがなぜ約 15 GiB を必要とするかの究明、サーバー上のメモリ調整（メモリ上限、ビルド設定、ジョブのスケジュール、RAM 増設）、Kohei アプリ（のちに同じ方式で、専用のパイプライン、ブランチ、暗号化ファイルを用意する）、PHP-FPM とキューワーカーのチューニング、STAGING の API。</p>
       </div>
     </section>
 
@@ -401,8 +401,8 @@ flowchart TD
       <div class="callout assume"><span class="dot">⚠</span><p><span class="badge b-assume">注意</span> ローカル再現は Windows 上で、各ケース 1 回、ダミーのキャッシュファイルを使い、「Compiled successfully」までしか実行しておらず、STAGING ブランチのみです。そのコードに問題がないことは示せますが、サーバーで何が違うのかは示せません。後続のビルド段階（TypeScript、ページ収集、トレース）は、どこでも計測していません。</p></div>
       <div class="callout assume"><span class="dot">⚠</span><p><span class="badge b-assume">注意</span> サーバー上の Turbopack ビルドのピークメモリの数値はなく、11/27 の停止についてもビルドログが残っていません（数値はカーネル記録によるもの）。</p></div>
       <div class="callout assume"><span class="dot">⚠</span><p><span class="badge b-assume">注意</span> STAGING の PM2 プロセスの再起動回数は 9,972 回ですが、22 時間連続稼働していて不安定な再起動はありません。このカウンターの意味は不明です。また、稼働中の STAGING サーバーは <code>MaxListenersExceededWarning</code>（Gzip）を繰り返し出力しています。</p></div>
-      <div class="callout"><span class="dot">○</span><p><span class="badge b-open">未解決</span> <b>最初のエンドツーエンドのリリース。</b>パイプラインが成功したあと、サーバーで <code>deploy-nextjs.sh stg --prebuilt</code> を実行し、サーバーが <code>staging-build</code> を clone できることを確認し、<code>sync-env.sh stg</code> を実際のサーバーに対して 1 度実行する。パイプラインとデプロイの所要時間を記録する。</p></div>
-      <div class="callout"><span class="dot">○</span><p><span class="badge b-open">未解決</span> <b><code>main</code> と Kohei アプリへの展開。</b>それぞれ専用のパイプライン、ビルド用ブランチ、暗号化した env ファイル、パスフレーズが必要です。Kohei アプリのブランチ、デプロイ先、ビルドのデータは未計測です。</p></div>
+      <div class="callout"><span class="dot">○</span><p><span class="badge b-open">未解決</span> <b>最初のエンドツーエンドのリリース。</b>パイプラインが成功したあと、サーバーで <code>deploy-nextjs.sh stg --prebuilt</code> を実行し、サーバーが <code>staging-build</code> を clone できることを確認し、<code>main --prebuilt</code> と <code>main-build</code> でも同様に確認し、<code>sync-env.sh stg</code> を実際のサーバーに対して 1 度実行する。パイプラインとデプロイの所要時間を記録する。</p></div>
+      <div class="callout"><span class="dot">○</span><p><span class="badge b-open">未解決</span> <b>Kohei アプリへの展開。</b>専用のパイプライン、ビルド用ブランチ、暗号化した env ファイル、パスフレーズが必要です。Kohei アプリのブランチ、デプロイ先、ビルドのデータは未計測です。</p></div>
       <div class="callout"><span class="dot">○</span><p><span class="badge b-open">未解決</span> <b>孤立した Next.js インスタンスとデータバッチの特定。</b>孤立インスタンス（項目 14）：親プロセス、誰が起動したか、nginx やクライアントがまだポート 3113 を使っているか、別の PM2 ホームが管理しているか。バッチ（項目 15）：どう起動されるか、どのくらいの時間動くか、繰り返し実行されるか、担当者は誰か。</p></div>
       <div class="callout"><span class="dot">○</span><p><span class="badge b-open">未解決</span> <b>サーバーでの根本原因。</b>同じコードが、そこでは約 15 GiB、他では約 3 GiB を必要とする理由は未解明です（根本原因を参照）。リリース経路の妨げにはなりませんが、サーバーのメモリが逼迫している状況には引き続き影響します。</p></div>
     </section>
