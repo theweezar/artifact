@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HROI UAT Deployment via Bitbucket Pipelines</title>
+<meta name="description" content="How the hroi-workspace frontend is built by Bitbucket Pipelines and deployed to uat.hroi.vn by a VM that polls a build branch: build flow, puller steps, setup, operation and what is still unverified.">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mermaid/10.9.1/mermaid.min.js"></script>
+<link rel="stylesheet" href="../main.css"></head>
+<body>
+<div class="shell">
+  <nav class="nav">
+    <a class="nav-back" href="index.html">&larr; Back</a>
+    <div class="nav-brand">
+      <div class="nav-brand-label">VIO-4389</div>
+      <div class="nav-brand-title">HROI UAT Deployment<br>via Bitbucket Pipelines</div>
+      <div class="nav-brand-sub"><time datetime="2026-12-08T09:20:00+07:00">Created: 2026-12-08 09:20</time><time datetime="2026-12-08T09:20:00+07:00">Updated: 2026-12-08 09:20</time></div>
+    </div>
+    <a href="#overview">Overview</a>
+    <a href="#architecture">Architecture</a>
+    <a href="#build-flow">Build Flow (Pipeline)</a>
+    <a href="#puller">VM Puller</a>
+    <div class="nav-section-label">Reference</div>
+    <a href="#repos">Repos &amp; Files</a>
+    <a href="#setup">Setup</a>
+    <a href="#operate">Operate &amp; Rollback</a>
+    <div class="nav-section-label">Status</div>
+    <a href="#decisions">Design Decisions</a>
+    <a href="#status">Verification Status</a>
+    <a href="#open-items">Open Items</a>
+  </nav>
+
+  <main class="main">
+
+    <section id="overview">
+      <h1>Deploying the HROI Frontend to UAT Automatically</h1>
+      <p class="lede">The UAT server (<code>uat.hroi.vn</code>) sits behind a VPN, so Bitbucket Cloud cannot push to it. Instead, a Bitbucket pipeline builds and seals the <code>hroi-workspace</code> frontend and publishes <strong>one commit</strong> to the branch <code>uat-build</code>; a script on the VM polls that branch with git, verifies the build and switches the web root to it. Nothing needs to be approved by hand.</p>
+
+      <div class="kpi-row">
+        <div class="kpi"><div class="n">1 commit</div><div class="l">on <code>uat-build</code>, force-pushed each build (no history, nothing piles up)</div></div>
+        <div class="kpi"><div class="n">2 min</div><div class="l">poll interval of the VM systemd timer</div></div>
+        <div class="kpi"><div class="n">7</div><div class="l">logged steps in <code>hroi-pull.sh</code></div></div>
+        <div class="kpi"><div class="n">5</div><div class="l">releases kept on the VM for manual rollback</div></div>
+      </div>
+
+      <div class="callout assume"><span class="dot">⚠</span><p><span class="badge b-assume">Draft</span>&nbsp; The pipeline has pushed a build and the VM has pulled it, but a complete deploy has not run yet. See <a href="#status">Verification Status</a> for what is confirmed and what is not.</p></div>
+    </section>
+
+    <section id="architecture">
+      <h2>Architecture</h2>
+      <p>The VM only makes outbound git connections, so no inbound port or VPN tunnel is needed for Bitbucket. The two repositories have different jobs: <code>hroi-workspace</code> produces the build, <code>deployment</code> holds the script that installs it.</p>
+
+      <details class="collapse">
+        <summary>Show / hide diagram</summary>
+<div class="card mermaid-card">
+<pre class="mermaid">
+flowchart LR
+    DEV["Developer\nmerges to dev"] --> PIPE["Bitbucket Pipelines\nbuild + guard.py seal"]
+    PIPE -- "force-push 1 commit\n(tarball + release-meta.json)" --> BR[("uat-build branch\nhroi-workspace repo")]
+    subgraph VPN ["Behind the VPN"]
+        TIMER["systemd timer\nevery 2 min"] --> PULL["hroi-pull.sh uat"]
+        PULL --> REL["releases/\nTIMESTAMP-SHA"]
+        REL --> LINK["html symlink"]
+        NGINX["nginx\nroot .../html"] --> LINK
+    end
+    PULL -- "git ls-remote / clone\n(outbound only)" --> BR
+    PULL -- "fetch guard.py + policy.json\nat the source commit" --> SRC[("hroi-workspace\nsource repo")]
+    CF["Cloudflare"] --> NGINX
+    USER["Tester"] --> CF
+</pre>
+      </div>
+      </details>
+    </section>
+
+    <section id="build-flow">
+      <h2>Build Flow — Bitbucket Pipeline (branch <code>dev</code>)</h2>
+      <p>The pipeline in <code>bitbucket-pipelines.yml</code> runs only for the <code>dev</code> branch; <code>master</code> just prints a "not ready" notice, and there is no <code>default</code> pipeline, to save build minutes. If any command fails, including <code>guard.py seal</code> returning <code>RELEASE_REJECTED</code>, the step stops and nothing is published.</p>
+
+      <details class="collapse">
+        <summary>Show / hide diagram</summary>
+<div class="card mermaid-card">
+<pre class="mermaid">
+flowchart TD
+    A["Push / merge to dev"] --> B["Normalise git\norigin URL, branch, HEAD = CI commit"]
+    B --> C["guard.py check-build\nclean tree, lane branch, origin, HEAD = origin"]
+    C --> D["npm ci"]
+    D --> E["npm run test:build-config"]
+    E --> F["npm run build:uat\nVITE_HROI_TARGET=uat\nVITE_API_BASE_URL=/api/v1"]
+    F --> G["guard.py seal\nwrite manifest to /tmp/seal-result.json"]
+    G --> H{"RELEASE_REJECTED?"}
+    H -- "yes" --> X["❌ step fails,\nnothing is published"]
+    H -- "no" --> I["package dist into\n/tmp/publish/hroi-uat.tar.gz"]
+    I --> J["make_release_meta.py\nrelease-meta.json:\nsource_sha, manifest_sha256,\ntarball_sha256, environment"]
+    J --> K["git init orphan commit\nmessage: VIO-4389 UAT build of COMMIT"]
+    K --> L["git push --force to\nuat-build (BB_REPO_TOKEN)"]
+    L --> M(("uat-build\nholds exactly 1 commit"))
+</pre>
+      </div>
+      </details>
+
+      <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>Item</th><th>Detail</th></tr></thead>
+        <tbody>
+          <tr><td>Why git and not a download file</td><td>The VM polls with plain <code>git ls-remote</code>. A force-pushed orphan commit replaces the previous build, so there is no clean-up job.</td></tr>
+          <tr><td><code>BB_REPO_TOKEN</code></td><td>Secured repository variable with write scope, used as <code>x-token-auth</code> for the force-push.</td></tr>
+          <tr><td>Commit message</td><td>Must contain an issue key: the repository has a pre-receive hook that rejects commits without one (<code>VIO-4389 UAT build of COMMIT</code>).</td></tr>
+          <tr><td>Build variables</td><td>Only <code>VITE_HROI_TARGET=uat</code> and <code>VITE_API_BASE_URL=/api/v1</code> (set inline by <code>build:uat</code>). Other <code>VITE_*</code> values come from the committed <code>.env</code>.</td></tr>
+          <tr><td>Deployment environment</td><td>None. A <code>deployment: uat</code> key was removed because it must match an environment defined in the Bitbucket settings.</td></tr>
+        </tbody>
+      </table>
+      </div>
+    </section>
+
+    <section id="puller">
+      <h2>VM Puller — <code>hroi-pull.sh uat</code></h2>
+      <p>The script lives in the separate <code>deployment</code> repository (folder <code>hroi-workspace/</code>), because the VM does not clone the application code. Each step is logged as <code>step N/7</code>. <code>hroi-pull.sh main</code> is a placeholder that exits with code 2 until the production flow is designed.</p>
+
+      <details class="collapse">
+        <summary>Show / hide diagram</summary>
+<div class="card mermaid-card">
+<pre class="mermaid">
+flowchart TD
+    A["systemd timer (2 min)\nhroi-pull.sh uat"] --> L{"lock free?"}
+    L -- "no" --> L0["exit: another run is active"]
+    L -- "yes" --> S1["step 1: git ls-remote\nuat-build"]
+    S1 --> Q{"new commit?"}
+    Q -- "same as last handled\nor already failed" --> Q0["exit quietly"]
+    Q -- "yes" --> S2["step 2: shallow clone,\nvalidate release-meta.json"]
+    S2 --> D{"source SHA already\ndeployed?"}
+    D -- "yes" --> D0["record commit, exit"]
+    D -- "no" --> S3["step 3: sha256 of tarball\nmust match release-meta"]
+    S3 --> S4["step 4: safe extract to\nreleases/TIMESTAMP-SHA.partial"]
+    S4 --> S5["step 5: fetch guard.py, isolation.py,\npolicy.json at the source commit\nthen guard.py verify"]
+    S5 --> V{"verified?"}
+    V -- "no" --> F["mark commit as failed\nremove .partial, stop"]
+    V -- "yes" --> S6["step 6: web root a symlink?"]
+    S6 -- "plain folder" --> M["move it to releases/initial,\nreplace with symlink"]
+    S6 -- "already a symlink" --> SW
+    M --> SW["atomic switch:\nln -sfn + mv -T"]
+    SW --> ST["write deployed_sha,\nlast_build_commit"]
+    ST --> S7["step 7: keep newest 5 releases\n(never live or previous)"]
+</pre>
+      </div>
+      </details>
+
+      <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>Step</th><th>What it does</th><th>On failure</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td><code>git ls-remote</code> on <code>uat-build</code>; skip when the commit is unchanged or already failed.</td><td>Logs and exits.</td></tr>
+          <tr><td>2</td><td>Shallow clone; reads <code>source_sha</code>, <code>manifest_sha256</code>, <code>tarball_sha256</code>, <code>environment</code> and checks their format.</td><td>Build marked failed.</td></tr>
+          <tr><td>3</td><td>Compares the tarball sha256 with the value in <code>release-meta.json</code>.</td><td>Build marked failed.</td></tr>
+          <tr><td>4</td><td>Rejects absolute or <code>..</code> paths, extracts with no owner or permission carry-over.</td><td>Build marked failed, <code>.partial</code> removed.</td></tr>
+          <tr><td>5</td><td>Fetches the guard files from the source repository at the build's source commit (fallback: branch <code>dev</code>) and runs <code>guard.py verify</code>; <code>isolation.py</code> only when a receipt and digest are configured.</td><td>Build marked failed.</td></tr>
+          <tr><td>6</td><td>Atomic symlink switch (<code>html</code> now points to the new release); first run migrates a plain folder to <code>releases/initial</code>.</td><td>Build marked failed; a failed symlink creation restores the original folder.</td></tr>
+          <tr><td>7</td><td>Prunes old releases.</td><td>—</td></tr>
+        </tbody>
+      </table>
+      </div>
+
+      <div class="callout verified"><span class="dot">✓</span><p><span class="badge b-verified">Guard files</span> They are never taken from the build branch or the tarball. They come from <code>scripts/release/</code> of the source repository at the exact commit the build was made from, so <code>policy.json</code> always matches the <code>policy_sha256</code> stored in the build's manifest.</p></div>
+    </section>
+
+    <section id="repos">
+      <h2>Repos &amp; Files</h2>
+      <p>Both repositories use the branch <code>feature/VIO-4389-main</code>.</p>
+      <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>Repo</th><th>File</th><th>Purpose</th></tr></thead>
+        <tbody>
+          <tr><td><code>hroi-workspace</code></td><td><code>bitbucket-pipelines.yml</code></td><td>Build, seal and publish to <code>uat-build</code>.</td></tr>
+          <tr><td><code>hroi-workspace</code></td><td><code>scripts/release/make_release_meta.py</code></td><td>Writes <code>release-meta.json</code>.</td></tr>
+          <tr><td><code>hroi-workspace</code></td><td><code>scripts/release/guard.py</code>, <code>policy.json</code></td><td>Release guard and lanes. Lane <code>tenant-uat</code>: branch <code>dev</code>, host <code>uat.hroi.vn</code>, api <code>/api/v1</code>, target <code>/var/www/uat.hroi.vn/html</code>.</td></tr>
+          <tr><td><code>hroi-workspace</code></td><td><code>.env.example</code></td><td>Reference of every env variable in the codebase.</td></tr>
+          <tr><td><code>deployment</code></td><td><code>hroi-workspace/hroi-pull.sh</code></td><td>The VM puller (<code>uat</code> or <code>main</code> placeholder).</td></tr>
+          <tr><td><code>deployment</code></td><td><code>hroi-workspace/systemd/hroi-pull@.service</code>, <code>.timer</code></td><td>Template units: <code>hroi-pull@uat</code>; <code>StateDirectory=hroi-deploy</code> creates the state folder.</td></tr>
+          <tr><td><code>deployment</code></td><td><code>hroi-workspace/README.md</code>, <code>.env.example</code></td><td>Setup, operation, optional overrides. A top-level <code>README.md</code> lists the projects; the repo holds one folder per project.</td></tr>
+        </tbody>
+      </table>
+      </div>
+    </section>
+
+    <section id="setup">
+      <h2>Setup</h2>
+      <h3>On the VM (server owner)</h3>
+      <ul style="margin-left:18px;margin-bottom:12px">
+        <li style="margin-bottom:6px">Packages: <code>bash git openssh-client python3 coreutils util-linux</code> (no Node needed).</li>
+        <li style="margin-bottom:6px">User <code>hroi-deploy</code> that can write <code>/var/www/uat.hroi.vn/</code>. The state folder <code>/var/lib/hroi-deploy</code> is created by systemd.</li>
+        <li style="margin-bottom:6px">A read-only deploy key (Repository settings &rarr; Access keys) in that user's <code>~/.ssh</code>, and <code>ssh-keyscan ssh.bitbucket.org</code> added to <code>known_hosts</code>. The git remote is fixed in the script: <code>git@ssh.bitbucket.org:wctdeveloper/hroi-workspace.git</code>.</li>
+        <li style="margin-bottom:6px">Install the script and units from the <code>deployment</code> repo, then <code>systemctl enable --now hroi-pull@uat.timer</code>. Do not enable <code>hroi-pull@main</code> yet.</li>
+        <li style="margin-bottom:6px">Check that nginx does not use <code>disable_symlinks on</code> for the site. The real UAT root is <code>/var/www/uat.hroi.vn/html</code> (confirmed with <code>nginx -T</code>, file <code>/etc/nginx/sites-enabled/dev.hroi.vn.conf</code>). The web root becomes a symlink automatically on the first deploy.</li>
+      </ul>
+      <h3>In Bitbucket (<code>hroi-workspace</code>)</h3>
+      <ul style="margin-left:18px;margin-bottom:12px">
+        <li style="margin-bottom:6px">Secured repository variable <code>BB_REPO_TOKEN</code> with write scope; if branch permissions are on, allow it to force-push <code>uat-build</code> and restrict who else can write that branch (anyone who can push it can cause a UAT deploy).</li>
+        <li style="margin-bottom:6px">Protect <code>dev</code> (pull requests only, no force-push).</li>
+      </ul>
+    </section>
+
+    <section id="operate">
+      <h2>Operate &amp; Rollback</h2>
+      <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>Task</th><th>How</th></tr></thead>
+        <tbody>
+          <tr><td>Logs</td><td><code>journalctl -u hroi-pull@uat.service</code></td></tr>
+          <tr><td>Run once</td><td><code>systemctl start hroi-pull@uat.service</code> or <code>bash hroi-pull.sh uat</code></td></tr>
+          <tr><td>State (not config)</td><td><code>/var/lib/hroi-deploy/uat/</code>: <code>deployed_sha</code>, <code>last_build_commit</code>, <code>last_failed_commit</code>, <code>lock</code>. Safe to delete; the next run treats it as a first deploy.</td></tr>
+          <tr><td>Retry a failed build</td><td>Delete <code>last_failed_commit</code>; otherwise the puller waits for a new build.</td></tr>
+          <tr><td>Releases</td><td><code>/var/www/uat.hroi.vn/releases/TIMESTAMP-SHA/</code>; the newest 5 are kept.</td></tr>
+          <tr><td>Rollback (manual)</td><td><code>ln -sfn releases/TIMESTAMP-SHA html.new &amp;&amp; mv -T html.new html</code> inside <code>/var/www/uat.hroi.vn</code>. The next build on <code>dev</code> deploys over the rollback, so revert the bad change on <code>dev</code> too.</td></tr>
+        </tbody>
+      </table>
+      </div>
+    </section>
+
+    <section id="decisions">
+      <h2>Design Decisions</h2>
+      <div class="item"><div class="item-head"><div class="item-title">Poll, not push</div><span class="badge b-verified">Decided</span></div><div class="item-ev">The server is behind a VPN, so the runner cannot reach it. A poller needs only outbound access and no webhook.</div></div>
+      <div class="item"><div class="item-head"><div class="item-title">One orphan commit on a branch, not Bitbucket Downloads</div><span class="badge b-verified">Decided</span></div><div class="item-ev">Same pattern as <code>viecoi_nextjs</code>. It removes the two <code>curl</code> upload calls, the extra token for the VM, and the need to clean old files.</div></div>
+      <div class="item"><div class="item-head"><div class="item-title">No approval step</div><span class="badge b-verified">Decided</span></div><div class="item-ev">Every successful build on <code>dev</code> is deployed. The guard still blocks the wrong branch, a dirty tree or a production configuration.</div></div>
+      <div class="item"><div class="item-head"><div class="item-title">No smoke test</div><span class="badge b-verified">Decided</span></div><div class="item-ev">Comparing the live <code>index.html</code> byte by byte is unreliable because HTML can be injected or modified in front of the origin. Rollback is manual.</div></div>
+      <div class="item"><div class="item-head"><div class="item-title">Hard-coded git remote, no optional keys</div><span class="badge b-verified">Decided</span></div><div class="item-ev">The script belongs to one repository, so the remote is fixed. The status-report token and the explicit SSH key variable were dropped to avoid confusion.</div></div>
+    </section>
+
+    <section id="status">
+      <h2>Verification Status</h2>
+      <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>Claim</th><th>Status</th></tr></thead>
+        <tbody>
+          <tr><td>Pipeline builds, seals and pushes the build to <code>uat-build</code></td><td><span class="badge b-verified">Verified</span> a build was published and the VM cloned it (build commit <code>7510520f</code> for source <code>c903ea0f</code>).</td></tr>
+          <tr><td>The commit message passes the repo hook</td><td><span class="badge b-verified">Verified</span> after adding the issue key; the first message was rejected.</td></tr>
+          <tr><td>Puller reaches the guard step (steps 1 to 4)</td><td><span class="badge b-verified">Verified</span> on the VM.</td></tr>
+          <tr><td>Fetching the guard files by commit SHA from Bitbucket</td><td><span class="badge b-assume">Unverified</span> tested only against a local repository; falls back to branch <code>dev</code>.</td></tr>
+          <tr><td><code>guard.py verify</code> with the new <code>/var/www/uat.hroi.vn/html</code> target</td><td><span class="badge b-assume">Unverified</span> the policy change must reach <code>dev</code> and a new build must run first; the old build records the previous target and is rejected.</td></tr>
+          <tr><td>Automatic migration of <code>html</code> to a symlink, and nginx serving through it</td><td><span class="badge b-assume">Unverified</span> nginx config has no <code>disable_symlinks</code> or <code>open_file_cache</code>, but it has not been exercised.</td></tr>
+          <tr><td>Whole script on a real systemd host</td><td><span class="badge b-assume">Unverified</span> only <code>bash -n</code> and the git steps were tested locally.</td></tr>
+        </tbody>
+      </table>
+      </div>
+    </section>
+
+    <section id="open-items">
+      <h2>Open Items</h2>
+      <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>Item</th><th>Status</th></tr></thead>
+        <tbody>
+          <tr><td>Merge to <code>dev</code>, run a new build, run the puller</td><td><span class="badge b-open">Next</span> required before the first full deploy.</td></tr>
+          <tr><td>Production (<code>main</code>) flow: branch, target, host</td><td><span class="badge b-open">Not designed</span> the script has a placeholder.</td></tr>
+          <tr><td>Is the <code>isolation.py</code> receipt mandatory for UAT?</td><td><span class="badge b-open">Open</span></td></tr>
+          <tr><td><code>npm run lint</code> and the full test run as pipeline gates</td><td><span class="badge b-open">Open</span> known lint and TypeScript debt.</td></tr>
+          <tr><td>Who may write <code>uat-build</code>; protect <code>dev</code></td><td><span class="badge b-open">Open</span> to be set in Bitbucket.</td></tr>
+          <tr><td><code>.env</code> with Filestack and Google Maps keys is committed</td><td><span class="badge b-open">Open</span> consider a Bitbucket variable for <code>VITE_FILESTACK_KEY</code>.</td></tr>
+          <tr><td><code>guard.py</code> still accepts the old <code>git@bitbucket.org</code> origin form</td><td><span class="badge b-assume">Kept on purpose</span> so existing clones keep working next to <code>ssh.bitbucket.org</code>.</td></tr>
+        </tbody>
+      </table>
+      </div>
+    </section>
+
+    <footer>
+      Sources: Jira ticket VIO-4389; <code>hroi-workspace</code> (<code>bitbucket-pipelines.yml</code>, <code>scripts/release/*</code>, commit <code>6bcb5125</code>) and <code>deployment</code> (<code>hroi-workspace/hroi-pull.sh</code>, commit <code>0507eee</code>), both on branch <code>feature/VIO-4389-main</code>; nginx root checked with <code>nginx -T</code> on the UAT VM on 2026-12-07. Badges mark verification status per claim — green = confirmed, amber = caveat or not yet exercised, purple = open work.
+    </footer>
+  </main>
+</div>
+
+<script>
+mermaid.initialize({startOnLoad:false,theme:"base",themeVariables:{
+  primaryColor:"#EBF0FB", primaryBorderColor:"#B3BFD1", primaryTextColor:"#1A2638",
+  lineColor:"#5A6E87", fontFamily:"-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif",
+  fontSize:"13px", tertiaryColor:"#FFFBEB"
+}});
+
+// Render each diagram the first time its <details> opens (hidden containers have no size to lay out in)
+document.querySelectorAll('details.collapse').forEach(d=>{
+  d.addEventListener('toggle',()=>{
+    if(!d.open) return;
+    const n=d.querySelector('pre.mermaid:not([data-processed])');
+    if(n) mermaid.run({nodes:[n]});
+  });
+});
+
+document.querySelectorAll('.nav a').forEach(a=>{
+  a.addEventListener('click',()=>{
+    document.querySelectorAll('.nav a').forEach(x=>x.classList.remove('active'));
+    a.classList.add('active');
+  });
+});
+</script>
+</body>
+</html>
