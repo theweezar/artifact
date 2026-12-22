@@ -146,3 +146,18 @@ details.collapse>.card{margin-top:8px}
 .rules li:last-child{margin-bottom:0}
 .rules b{color:var(--navy-mid)}
 section{scroll-margin-top:20px}
+
+/* ---- page-by-page guides: two-level nav, one section at a time, pager ---- */
+.nav-menu{padding:9px 20px 3px;font-size:14px;font-weight:700;color:#E2EAF8}
+.nav a.sub{padding-left:34px}
+.nav-toggle{display:block;margin:6px 20px 0;padding:6px 10px;width:calc(100% - 40px);font:600 12px var(--sans);color:#E2EAF8;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);border-radius:8px;cursor:pointer}
+.nav-toggle:hover{background:rgba(255,255,255,.14)}
+.main.paged>section:not(.current){display:none}
+.main.paged>section.current h2{border-top:none;margin-top:0;padding-top:0}
+.crumb{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--blue);margin-bottom:4px}
+.main.guide section ul,.main.guide section ol{padding-left:20px;margin:0 0 12px}
+.main.guide section li{margin-bottom:5px}
+.pager{display:flex;justify-content:space-between;gap:12px;margin-top:40px}
+.pager a{padding:9px 14px;border:1px solid var(--border);border-radius:10px;background:var(--surface);color:var(--blue);text-decoration:none;font-weight:600;font-size:13px}
+.pager a#next{margin-left:auto}
+.pager a[hidden]{display:none}

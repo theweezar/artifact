@@ -1,0 +1,2325 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HRoi React App Guide</title>
+<meta name="description" content="Page-by-page guide to the HRoi web app for developers, testers, business analysts and non-technical readers.">
+<link rel="stylesheet" href="../main.css"></head>
+<body>
+<div class="shell">
+  <nav class="nav">
+    <a class="nav-back" href="index.html">&larr; Back</a>
+    <div class="nav-brand">
+      <div class="nav-brand-label">HRoi</div>
+      <div class="nav-brand-title">React App Guide<br>page by page</div>
+      <div class="nav-brand-sub"><time datetime="2026-12-22T22:36:00+07:00">Created: 2026-12-22 22:36</time><time datetime="2026-12-22T22:36:00+07:00">Updated: 2026-12-22 22:36</time></div>
+    </div>
+    <button type="button" class="nav-toggle" id="show-all" aria-pressed="false">Show all pages</button>
+    <div class="nav-section-label">Start here</div>
+    <a href="#start">Overview</a>
+    <a href="#roles-access">Who sees what</a>
+    <div class="nav-section-label">Company app menu</div>
+    <a href="#dashboard">Dashboard</a>
+    <div class="nav-menu">Company</div>
+    <a class="sub" href="#company-information">Information</a>
+    <a class="sub" href="#company-branch">Branch</a>
+    <a class="sub" href="#company-department">Department</a>
+    <a class="sub" href="#company-position">Position</a>
+    <a class="sub" href="#company-roles">Role &amp; Permission</a>
+    <a class="sub" href="#company-timezone">Timezone</a>
+    <div class="nav-menu">HR</div>
+    <a class="sub" href="#hr-employee-add">Employee (Add)</a>
+    <a class="sub" href="#hr-employee-list">Employee List</a>
+    <div class="nav-menu">Attendance</div>
+    <a class="sub" href="#attendance-records">Attendance</a>
+    <a class="sub" href="#attendance-shift">Shift</a>
+    <a class="sub" href="#attendance-face-kiosk">Face Kiosk</a>
+    <div class="nav-menu">Payroll</div>
+    <a class="sub" href="#payroll-setting">Setting</a>
+    <a class="sub" href="#payroll-allowance">Allowance</a>
+    <a class="sub" href="#payroll-si-salary">SI Salary</a>
+    <a class="sub" href="#payroll-calculation">Payroll calculation</a>
+    <a class="sub" href="#payroll-delivery">Payslip delivery</a>
+    <div class="nav-menu">Labor Contract</div>
+    <a class="sub" href="#labor-contract">Contract List</a>
+    <a class="sub" href="#contract-sign">Signing page (public)</a>
+    <div class="nav-menu">Request</div>
+    <a class="sub" href="#request-type">Request Type</a>
+    <a class="sub" href="#request-leave-policy">Leave Policy</a>
+    <a class="sub" href="#request-approval">Request Approval</a>
+    <a class="sub" href="#request-leave-balance">Leave Balance</a>
+    <a href="#holiday">Holiday</a>
+    <a href="#subscribe">Subscribe</a>
+    <div class="nav-section-label">Employee portal menu</div>
+    <a href="#emp-dashboard">Employee Dashboard</a>
+    <a href="#emp-profile">My profile</a>
+    <a href="#emp-members">Members</a>
+    <a href="#emp-calendar">Calendar</a>
+    <a href="#emp-attendance">Attendance</a>
+    <a href="#emp-leave-requests">Leave requests</a>
+    <a href="#emp-leave-balances">Leave balances</a>
+    <a href="#emp-contracts">Employment contracts</a>
+    <a href="#emp-payslips">Payslips</a>
+    <div class="nav-section-label">Outside the menu</div>
+    <a href="#account-signin">Sign in &amp; passwords</a>
+    <a href="#account-initial-password">First-time setup</a>
+    <a href="#account-my-profile">My account &amp; top bar</a>
+    <a href="#public-pages">Public &amp; error pages</a>
+    <a href="#template-pages">Demo / template pages</a>
+    <div class="nav-section-label">Reference</div>
+    <a href="#dev-architecture">For developers</a>
+    <a href="#glossary">Glossary</a>
+  </nav>
+
+  <main class="main guide paged">
+
+<section id="start">
+  <div class="crumb">Start here</div>
+  <h1>HRoi React app, page by page</h1>
+  <p class="lede">HRoi is a web app for running a company's HR work: employees, attendance, leave and other requests, labor contracts and payroll. This guide explains every screen of the web front end.</p>
+
+  <h3>Two sides of the app</h3>
+  <div class="tbl-wrap"><table>
+    <thead><tr><th>Side</th><th>Who it is for</th><th>Typical tasks</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Company app</strong></td><td>Company admins and HR staff</td><td>Set up the company, manage employees, check attendance, approve requests, run payroll, create contracts</td></tr>
+      <tr><td><strong>Employee portal</strong></td><td>Employees</td><td>See their own profile, attendance, leave, contracts and payslips; send requests</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>How to read this guide</h3>
+  <ul>
+    <li>The left sidebar follows the app's menu: <strong>menu &rsaquo; page</strong>. Click a page to open it.</li>
+    <li>Use the arrows at the bottom to go to the next or previous page.</li>
+    <li>Press <strong>Show all pages</strong> when you want to search the whole guide with Ctrl+F.</li>
+  </ul>
+
+  <h3>What each page section tells you</h3>
+  <div class="tbl-wrap"><table>
+    <thead><tr><th>Part</th><th>Most useful for</th></tr></thead>
+    <tbody>
+      <tr><td>What the page is for, what you can do, what you see</td><td>Everyone</td></tr>
+      <tr><td>How it works, Rules to know</td><td>Business analysts, testers</td></tr>
+      <tr><td>Things to check when testing</td><td>Testers</td></tr>
+      <tr><td><span class="badge amber">Known limit</span> yellow boxes</td><td>Everyone: something unfinished or different from what you might expect</td></tr>
+      <tr><td><strong>For developers</strong> (click to open)</td><td>Developers: addresses, files, server calls, permissions</td></tr>
+    </tbody>
+  </table></div>
+
+  <div class="callout assume"><span class="dot">&#9888;</span><p><strong>How far to trust this:</strong> everything here was read from the front-end code. The running app and the server were not checked, so server-side rules can differ.</p></div>
+</section>
+
+<section id="roles-access">
+  <div class="crumb">Start here &rsaquo; Who sees what</div>
+  <h2>Roles, menus and access</h2>
+  <p class="lede">HRoi shows a different menu depending on who you are. There are three kinds of view.</p>
+  <div class="tbl-wrap"><table>
+    <tr><th>View</th><th>Who gets it</th><th>Menu</th></tr>
+    <tr><td><strong>Company admin</strong></td><td>People whose role is allowed into company administration</td><td>Dashboard, Company, HR, Attendance, Payroll, Labor Contract, Request, Holiday, Subscribe</td></tr>
+    <tr><td><strong>Employee</strong></td><td>Everyone else, or an admin who pressed "Go to employee page"</td><td>Employee Dashboard, My profile, Members, Calendar, Attendance, Leave requests, Leave balances, Employment contracts, Payslips</td></tr>
+    <tr><td><strong>Super Admin</strong></td><td>Platform staff with the Super Admin role and no company selected</td><td>Dashboard, Employers, Permission, Package, Setting, Logout</td></tr>
+  </table></div>
+  <h3>How the view is chosen</h3>
+  <ol>
+    <li>If your role is marked for company administration, you start in the admin view. If the server sends no such mark, any role other than "Employee" or "User" counts.</li>
+    <li>Otherwise you get the employee view, and there is no switch button.</li>
+    <li>The choice between admin and employee view is kept when you reload the tab.</li>
+  </ol>
+  <h3>How permissions work in the admin view</h3>
+  <ul>
+    <li>Your role holds a list of permissions, such as "read branch" or "create employee".</li>
+    <li>Menu items you have no permission for are hidden.</li>
+    <li>Typing the address of a page you may not open shows <strong>404 Not Found</strong>, not "access denied".</li>
+    <li>A Super Admin who is inside a company sees the whole menu.</li>
+    <li>Employee pages have no separate permissions.</li>
+  </ul>
+  <h3>Menu items that are open to every admin</h3>
+  <p>Company information, Timezone, Payroll Setting, Allowance, SI Salary, Payroll calculation, Labor Contract, Subscribe and Dashboard are not restricted in the menu. Code notes say this is temporary until the server grants the right permissions.</p>
+  <h3>Super Admin menu: current state</h3>
+  <div class="tbl-wrap"><table>
+    <tr><th>Menu item</th><th>State</th></tr>
+    <tr><td>Employers &rsaquo; Employer Management</td><td><span class="badge red">No page</span> leads to "not found"</td></tr>
+    <tr><td>Employers &rsaquo; Diamond History, Diamond Setting</td><td><span class="badge gray">Label only</span></td></tr>
+    <tr><td>Dashboard, Permission, Package, Setting, Logout</td><td><span class="badge gray">Label only</span> nothing happens on click</td></tr>
+    <tr><td>Announcement</td><td><span class="badge gray">Hidden</span> it has no sub-items</td></tr>
+  </table></div>
+  <h3>Things to check when testing</h3>
+  <ul>
+    <li>Test with at least three accounts: employee, limited admin role, full admin role.</li>
+    <li>For each hidden menu item, also type its address directly.</li>
+    <li>Labor Contract is visible to all admins, but the page needs the "read allowance" permission, so some users get 404.</li>
+    <li>A user with two roles: only the first role's permissions are loaded.</li>
+    <li>Change a role's permissions, then reload to confirm the menu updates.</li>
+  </ul>
+  <div class="callout assume"><span class="dot">&#9888;</span><p><strong>Known limit:</strong> Several payroll, company settings and timezone pages have their permission check relaxed in the app. The server must enforce access for them.</p></div>
+  <div class="callout assume"><span class="dot">&#9888;</span><p><strong>Known limit:</strong> The Super Admin area is not built in this app. Its menu is a placeholder. The Super Admin "Logout" item does not sign you out; use the user menu at the top of the sidebar.</p></div>
+  <details class="collapse"><summary>For developers</summary><div class="card">
+    <div class="tbl-wrap"><table>
+      <tr><th>Concern</th><th>Where</th></tr>
+      <tr><td>Menus</td><td><code>AppRoutes/routeConfig.tsx</code>, <code>employeeRouteConfig.tsx</code>, <code>adminRouteConfig.tsx</code></td></tr>
+      <tr><td>Choosing menu and routes</td><td><code>@hro-ui/core/AppLayout/index.tsx</code></td></tr>
+      <tr><td>View mode</td><td><code>auth/hooks/useTenantViewMode.ts</code>, <code>helpers/AuthHelper.ts</code> (<code>tenant_admin_access</code>)</td></tr>
+      <tr><td>Menu filtering</td><td><code>AppLayout/Default/AppSidebar.tsx</code></td></tr>
+      <tr><td>Route filtering</td><td><code>helpers/RouteGenerator.tsx</code> (<code>generateRoutesWithPermission</code>, any-of)</td></tr>
+      <tr><td>Button-level checks</td><td><code>services/ability/</code> (CASL)</td></tr>
+      <tr><td>Permission names</td><td><code>constants/PermissionConst.ts</code></td></tr>
+    </table></div>
+    <p>Permissions are loaded for <code>relationships.roles.data[0]</code> only. Payslip delivery's menu item requires <code>read payroll</code>, a name not listed in <code>PERMISSIONS</code>; its route uses <code>payrollDeliveryRoutePermissions</code>.</p>
+  </div></details>
+</section>
+
+<section id="dashboard">
+  <div class="crumb">Dashboard</div>
+  <h2>Dashboard</h2>
+  <p class="lede">The home page for company administrators. It gives a quick view of payroll, leave, subscription, headcount and attendance.</p>
+  <div class="meta"><span class="chip">Address: <code>/</code></span><span class="chip">Used by: administrators (employee-only users are sent to the Employee portal)</span></div>
+  <h3>What you can do</h3>
+  <ul>
+    <li>Read the key numbers for the company.</li>
+    <li>Switch the attendance view between <strong>Today</strong>, <strong>Week</strong> and <strong>Month</strong>.</li>
+    <li>Approve or reject waiting leave requests directly on the page.</li>
+    <li>Switch the leave list between <strong>Table</strong> and <strong>Cards</strong>.</li>
+    <li>Jump to the full request list with <strong>View all</strong>, or with the "awaiting" label on the Leave requests card.</li>
+  </ul>
+  <h3>What you see on screen</h3>
+  <div class="tbl-wrap"><table>
+    <tr><th>Item</th><th>Meaning</th></tr>
+    <tr><td>Good day, {name}</td><td>Greeting with today's date.</td></tr>
+    <tr><td>Contract warning</td><td>Yellow bar: "N contract(s) need review or renewal within 30 days". Shown only when N is above zero.</td></tr>
+    <tr><td>Next payroll</td><td>Amount, run date, days left and number "to confirm". Shows "No upcoming payroll" when there is none.</td></tr>
+    <tr><td>Leave requests</td><td>Total requests, plus how many are awaiting a decision (clickable).</td></tr>
+    <tr><td>Subscription</td><td>Plan name and employee accounts used out of the total. The bar turns amber at 95% or more.</td></tr>
+    <tr><td>Headcount</td><td>All employees who have not been removed.</td></tr>
+    <tr><td>Attendance overview</td><td>Three boxes: Check-in (On time, Late, Not checked in), Check-out (On time, Early, Not checked out) and Working status (On-site, WFH, On leave). Each shows a count and a percentage.</td></tr>
+    <tr><td>This week's trend</td><td>One bar per day with the number of attendance records.</td></tr>
+    <tr><td>Leave Request</td><td>Tabs <strong>Waiting</strong>, <strong>Approved</strong>, <strong>Rejected</strong> with counts. Each row shows employee, type, dates and duration.</td></tr>
+    <tr><td>Setup guide</td><td>Floating button (on admin pages) with 7 first-time steps: branch, department, position, role permission, shift, employee, leave policy.</td></tr>
+  </table></div>
+  <h3>How approving a leave request works</h3>
+  <ol>
+    <li>Open the <strong>Waiting</strong> tab.</li>
+    <li>Click <strong>Approve</strong> or <strong>Reject</strong>. There is no confirmation box and no comment field.</li>
+    <li>That row's buttons lock, a success message appears, and the dashboard reloads.</li>
+    <li>If the server's answer is unclear (network or server error), the row stays locked and the list is reloaded. The action is not sent again.</li>
+  </ol>
+  <h3>Rules to know</h3>
+  <ul>
+    <li>Cancelled requests, and requests with an unrecognised status, are not listed.</li>
+    <li>Duration counts every calendar day from start to end, including weekends.</li>
+    <li>For <strong>Today</strong>, people with no attendance record count as "Not checked in".</li>
+    <li>The setup guide disappears once all 7 items exist. "Employee" and "Leave policy" stay locked until the first 5 are done.</li>
+  </ul>
+  <h3>Things to check when testing</h3>
+  <ul>
+    <li>Compare the top cards with real data. Sample numbers can appear (see below).</li>
+    <li>Check the "… ago" text on a leave request. It is calculated from the leave <em>start date</em>, not the day it was submitted.</li>
+    <li>Department and reason are not shown for leave rows, even if the request has them.</li>
+    <li>Compare the duration with the request screen for leave that spans a weekend or is a half day.</li>
+    <li>Try to approve when the list failed to load: the buttons should do nothing and a <strong>Retry</strong> button should appear.</li>
+  </ul>
+  <div class="callout assume"><span class="dot">&#9888;</span><p><strong>Known limit:</strong> if the server does not send the summary figures, the four top cards show built-in <strong>sample numbers</strong> (for example plan "Pro", 38/50 accounts, headcount 42). They also show while the page is loading. A note in the code says the server currently returns only four basic totals; this was not confirmed against a live server.</p></div>
+  <details class="collapse"><summary>For developers</summary><div class="card">
+    <p>Route <code>/</code> (no route permission). Main folder: <code>tenants/modules/dashboards/AdminDashboard/</code>; setup guide: <code>tenants/modules/base/components/UserGuideBoard/</code>.</p>
+    <div class="tbl-wrap"><table>
+      <tr><th>Method</th><th>Path</th><th>Purpose</th></tr>
+      <tr><td>GET</td><td><code>/dashboard?range=today|week|month</code></td><td>KPIs, attendance, leave summary and items</td></tr>
+      <tr><td>PUT</td><td><code>/requests/{id}/change-status</code></td><td>Approve / reject (<code>action</code>, <code>status: completed</code>, empty <code>comment</code>)</td></tr>
+    </table></div>
+    <p>State: <code>adminDashboard</code> slice and saga. Fallback data: <code>mocks/dashboardMocks.ts</code> (<code>MOCK_KPIS</code>). <code>normalizeLeaveItem</code> sets <code>department</code> and <code>reason</code> to empty and <code>requestedAt = startDate</code>. <code>FinishSetup</code> card exists but is not rendered.</p>
+  </div></details>
+</section>
+
+<section id="company-information">
+  <div class="crumb">Company &rsaquo; Information</div>
+  <h2>Company Information</h2>
+  <p class="lede">The company's profile: legal details, contacts, location and a summary of the organisation. It has a view page and an edit page.</p>
+  <div class="meta"><span class="chip">View: <code>/company/info/detail</code></span><span class="chip">Edit: <code>/company/info/edit</code></span><span class="chip">Used by: company administrators</span></div>
+  <h3>What you can do</h3>
+  <ul>
+    <li>View the company profile and counts of branches, departments, positions and roles.</li>
+    <li>Click <strong>Edit company</strong> to change the profile.</li>
+    <li>Click <strong>Edit</strong> on the About card to change only the introduction, in a pop-up.</li>
+    <li>Click <strong>+</strong> on an organisation card to add a new item, or <strong>All …</strong> to open the full list.</li>
+    <li>Upload a logo and a business license; open or download the saved license.</li>
+  </ul>
+  <h3>What you see on the view page</h3>
+  <div class="tbl-wrap"><table>
+    <tr><th>Item</th><th>Meaning</th></tr>
+    <tr><td>Company card</td><td>Logo (or first letter), name, legal name, city and number of employees currently working.</td></tr>
+    <tr><td>Verification</td><td>"Tax code" and "Business license", each marked <span class="badge green">Verified</span>.</td></tr>
+    <tr><td>Company details</td><td>Company type, phone, email, address.</td></tr>
+    <tr><td>Organization structure</td><td>Four cards (Branch, Department, Position, Role) with a count, the first 3 names and "+N more". Department also shows people per department.</td></tr>
+    <tr><td>About</td><td>Company introduction text.</td></tr>
+  </table></div>
+  <h3>Fields on the edit page</h3>
+  <div class="tbl-wrap"><table>
+    <tr><th>Field</th><th>Rule</th></tr>
+    <tr><td>Name</td><td>Required. Letters, numbers, spaces and <strong>&amp; - _ .</strong> only, up to 100 characters.</td></tr>
+    <tr><td>Contact name</td><td>Required. Letters and spaces only, up to 50.</td></tr>
+    <tr><td>Phone number</td><td>Required. 10 to 15 digits; other characters are removed as you type.</td></tr>
+    <tr><td>Email</td><td>Required. Locked once the company data has loaded.</td></tr>
+    <tr><td>Size, Type</td><td>Required. Chosen from a list.</td></tr>
+    <tr><td>City</td><td>Required. Searchable list of Vietnamese provinces and cities.</td></tr>
+    <tr><td>Address</td><td>Required, up to 200 characters.</td></tr>
+    <tr><td>Tax code</td><td>Required. Locked once a value has been saved.</td></tr>
+    <tr><td>Representative, position, email</td><td>Optional. The email must look valid. It is the default "director" signer for contract signing.</td></tr>
+    <tr><td>Website, Introduction</td><td>Optional.</td></tr>
+    <tr><td>Logo</td><td>Optional. Screen note: .jpg/.png/.webp, under 2&nbsp;MB, about 640×640.</td></tr>
+    <tr><td>File Business License</td><td>Optional. Screen note: .doc, .docx, .pdf.</td></tr>
+  </table></div>
+  <h3>How it works</h3>
+  <ol>
+    <li>Leaving the address field places a pin on the map. A warning appears if the address is not found.</li>
+    <li>Clicking the map or dragging the pin moves the location only. Your typed address is not changed.</li>
+    <li>Click <strong>Update</strong>. New files are uploaded first, then the profile is saved.</li>
+    <li>On success you return to the view page. <strong>Back</strong> goes to the previous page without saving.</li>
+  </ol>
+  <h3>Rules to know</h3>
+  <ul>
+    <li><strong>Company info is mandatory.</strong> Until name, tax code, phone and address are filled, other admin pages redirect to the edit page.</li>
+    <li>If the company data cannot be loaded, the redirect is skipped so you are not locked out.</li>
+    <li>This page is open to any signed-in administrator; no special permission is checked.</li>
+  </ul>
+  <h3>Things to check when testing</h3>
+  <ul>
+    <li>Leave one of the four mandatory fields empty and try to open another page.</li>
+    <li>Upload a .doc or .docx license, save, then open it. The viewer only accepts PDF and images, so an error is expected.</li>
+    <li>Upload a logo larger than 2&nbsp;MB or of another file type. The screen states limits, but the code does not check size before upload.</li>
+    <li>Enter a tax code, save, and confirm the field is then locked.</li>
+  </ul>
+  <div class="callout assume"><span class="dot">&#9888;</span><p><strong>Known limit:</strong> the two "Verified" badges are fixed text. They appear even when no tax code or license has been provided or checked.</p></div>
+  <details class="collapse"><summary>For developers</summary><div class="card">
+    <p>Routes <code>/company/info/detail</code> and <code>/company/info/edit</code> (no route permission). Files: <code>tenants/modules/company/info/</code> (<code>DetailInfo/</code>, <code>index.tsx</code>, <code>licenseDownload.ts</code>, <code>LicensePreviewModal.tsx</code>). Redirect: <code>@hro-ui/components/CompanyInfoCompletionGate</code>.</p>
+    <div class="tbl-wrap"><table>
+      <tr><th>Method</th><th>Path</th><th>Purpose</th></tr>
+      <tr><td>GET</td><td><code>/company-information?include=usersCount</code></td><td>Load profile</td></tr>
+      <tr><td>POST</td><td><code>/company-information/documents</code></td><td>Upload logo / license (base64)</td></tr>
+      <tr><td>PUT</td><td><code>/company-information</code></td><td>Save profile</td></tr>
+    </table></div>
+    <p>State: <code>company</code> slice. License is fetched with auth from <code>company_license_download_path</code>; allowed types PNG, JPEG, WEBP, PDF. View page also loads branches, departments, positions and roles.</p>
+  </div></details>
+</section>
+
+<section id="company-branch">
+  <div class="crumb">Company &rsaquo; Branch</div>
+  <h2>Branch</h2>
+  <p class="lede">Manage the company's offices and work locations, each with an address, a map pin and an optional timezone.</p>
+  <div class="meta"><span class="chip">Address: <code>/company/branches</code></span><span class="chip">Used by: users with branch permission</span></div>
+  <h3>What you can do</h3>
+  <ul>
+    <li>Add (<strong>Create Branch</strong>), view, edit and delete branches.</li>
+    <li>Tick several branches and delete them together.</li>
+    <li>Search by name, or sort by name.</li>
+    <li>Show the employees of a branch (opens the Employee List already filtered).</li>
+    <li>Open <strong>Get directions</strong> in Google Maps from the detail panel.</li>
+  </ul>
+  <h3>What you see on screen</h3>
+  <div class="tbl-wrap"><table>
+    <tr><th>Item</th><th>Meaning</th></tr>
+    <tr><td>Table</td><td>Number, Name, Address and Actions. 10 rows per page, newest first.</td></tr>
+    <tr><td><span class="badge amber">Head office</span></td><td>Marks the main branch. It cannot be set or changed on this page.</td></tr>
+    <tr><td>Side panel (create / edit)</td><td>Branch name, Address, Timezone and a map.</td></tr>
+    <tr><td>Branch Detail panel</td><td>Name, address, map, directions link, and Edit.</td></tr>
+  </table></div>
+  <h3>How to add a branch</h3>
+  <ol>
+    <li>Click <strong>Create Branch</strong>.</li>
+    <li>Type the name and address.</li>
+    <li>Optional: click <strong>Search on map</strong> (or press Enter), then click the map or drag the pin to adjust.</li>
+    <li>Optional: pick a timezone. Empty means "inherit company default".</li>
+    <li>Save. A success or error message appears and the list reloads.</li>
+  </ol>
+  <h3>Rules to know</h3>
+  <ul>
+    <li><strong>Name</strong> is required, up to 50 characters.</li>
+    <li><strong>Address</strong> is required, up to 200 characters. Moving the pin never rewrites it.</li>
+    <li>Map pin and timezone are optional. Without a pin the map centres on Ho Chi Minh City.</li>
+    <li>Delete asks for confirmation.</li>
+  </ul>
+  <h3>Things to check when testing</h3>
+  <ul>
+    <li>Cause a server error on save (for example a duplicate the server rejects). The panel closes at once, so typed data may be lost.</li>
+    <li>Delete a branch that has employees. The screen does not block it; the result depends on the server.</li>
+    <li>Bulk delete several branches: each is sent separately.</li>
+    <li>Check which buttons appear for read-only, create-only and delete-only users.</li>
+  </ul>
+  <details class="collapse"><summary>For developers</summary><div class="card">
+    <p>Route <code>/company/branches</code>. Folder <code>tenants/modules/company/branches/</code>. Map search: <code>tenants/hooks/useGoogleGeocoding</code>.</p>
+    <div class="tbl-wrap"><table>
+      <tr><th>Method</th><th>Path</th><th>Purpose</th></tr>
+      <tr><td>GET</td><td><code>/branches?sort=-id&amp;page[number]&amp;page[size]&amp;filter[name]</code></td><td>List</td></tr>
+      <tr><td>POST</td><td><code>/branches</code></td><td>Create</td></tr>
+      <tr><td>PUT</td><td><code>/branches/{id}</code></td><td>Update</td></tr>
+      <tr><td>DELETE</td><td><code>/branches/{id}</code></td><td>Delete</td></tr>
+    </table></div>
+    <p>Permissions: <code>read</code> / <code>create</code> / <code>update</code> / <code>delete branch</code>. The route accepts any one of them; the menu item needs <code>read branch</code>. State: <code>branch</code> slice and saga. Coordinates are saved as <code>lat</code> / <code>lng</code>.</p>
+  </div></details>
+</section>
+
+<section id="company-department">
+  <div class="crumb">Company &rsaquo; Department</div>
+  <h2>Department List</h2>
+  <p class="lede">Build the company's department structure, including sub-departments, and see it as a list or an org chart.</p>
+  <div class="meta"><span class="chip">Address: <code>/company/departments</code></span><span class="chip">Used by: users with department permission</span></div>
+  <h3>What you can do</h3>
+  <ul>
+    <li>Add (<strong>Create Department</strong>), view, edit and delete departments.</li>
+    <li>Search the list.</li>
+    <li>Drag departments to reorder them or move them under another one.</li>
+    <li>Click <strong>Apply presets</strong> to add recommended starter departments.</li>
+  </ul>
+  <h3>What you see on screen</h3>
+  <div class="tbl-wrap"><table>
+    <tr><th>Item</th><th>Meaning</th></tr>
+    <tr><td>Page subtitle</td><td>Number of departments and branches.</td></tr>
+    <tr><td>List tab</td><td>Indented tree with Name, Description, Status, Members and Actions.</td></tr>
+    <tr><td>Org chart tab</td><td>Boxes connected below the company name, each with its member count.</td></tr>
+    <tr><td>Status</td><td><span class="badge green">Active</span> or <span class="badge gray">Inactive</span></td></tr>
+  </table></div>
+  <h3>How moving a department works</h3>
+  <ol>
+    <li><strong>List:</strong> drag a row up or down; slide it right under a department to make it a sub-department.</li>
+    <li><strong>Org chart:</strong> drop a box onto another to nest it, or onto the company name to make it top-level.</li>
+    <li>The change saves immediately. If saving fails, the list reloads from the server.</li>
+  </ol>
+  <h3>Rules to know</h3>
+  <ul>
+    <li>Form fields: <strong>Name</strong> (required), <strong>Parent</strong> (optional), <strong>Description</strong> (optional, up to 2000 characters), <strong>Status</strong> (required, default Active).</li>
+    <li>A department cannot be placed under itself or its own sub-departments.</li>
+    <li>A department cannot be deleted while it, or any sub-department, still has employees.</li>
+    <li>Dragging in the list is switched off while searching.</li>
+    <li>The presets pop-up can open by itself when the list is empty, until dismissed.</li>
+  </ul>
+  <h3>Things to check when testing</h3>
+  <ul>
+    <li>Delete a parent whose sub-department has members: a warning should block it.</li>
+    <li>Delete an empty parent that has empty sub-departments: what happens to the children is not confirmed.</li>
+    <li>Enter a very long name. This form sets no length limit.</li>
+    <li>Open the page when departments already exist: the presets pop-up should not appear (the screen decides "empty" before loading finishes).</li>
+    <li>Use a read-only user: the create, edit, delete and drag controls are not hidden by permission on this page.</li>
+  </ul>
+  <div class="callout assume"><span class="dot">&#9888;</span><p><strong>Known limit:</strong> buttons on this page are not hidden according to permission. Whether an unauthorised change is refused depends on the server.</p></div>
+  <details class="collapse"><summary>For developers</summary><div class="card">
+    <p>Route <code>/company/departments</code>. Folder <code>tenants/modules/company/departments/</code>: <code>index.tsx</code> (page, form, org chart), <code>NestedDepartmentTree.tsx</code>, <code>nestedTreeUtils.ts</code>. <code>DeparmentForm.tsx</code>, <code>DepartmentColumn.tsx</code> and <code>ViewDetailDrawer/</code> are not used by this page.</p>
+    <div class="tbl-wrap"><table>
+      <tr><th>Method</th><th>Path</th><th>Purpose</th></tr>
+      <tr><td>GET</td><td><code>/departments?page[size]=1000</code></td><td>List</td></tr>
+      <tr><td>POST</td><td><code>/departments</code></td><td>Create</td></tr>
+      <tr><td>PUT</td><td><code>/departments/{id}</code></td><td>Update; also reorder (<code>parent_id</code>, <code>display_order</code>), one call per changed row</td></tr>
+      <tr><td>DELETE</td><td><code>/departments/{id}</code></td><td>Delete</td></tr>
+    </table></div>
+    <p>Permissions: <code>read</code> / <code>create</code> / <code>update</code> / <code>delete department</code> (route accepts any one; menu needs read). State: <code>department</code> slice; drag uses <code>react-dnd</code> in the org chart.</p>
+  </div></details>
+</section>
+
+<section id="company-position">
+  <div class="crumb">Company &rsaquo; Position</div>
+  <h2>Position</h2>
+  <p class="lede">Keep the list of job titles used in the company, such as Accountant or Project Manager.</p>
+  <div class="meta"><span class="chip">Address: <code>/company/positions</code></span><span class="chip">Used by: users with position permission</span></div>
+  <h3>What you can do</h3>
+  <ul>
+    <li>Add (<strong>Create Position</strong>), view, edit and delete positions.</li>
+    <li>Tick several and delete them together.</li>
+    <li>Search by name and sort by name.</li>
+    <li>Show the employees who hold a position (opens the filtered Employee List).</li>
+    <li>Click <strong>Apply presets</strong> to add common job titles.</li>
+  </ul>
+  <h3>What you see on screen</h3>
+  <div class="tbl-wrap"><table>
+    <tr><th>Item</th><th>Meaning</th></tr>
+    <tr><td>#</td><td>Running row number (not an internal ID).</td></tr>
+    <tr><td>Name</td><td>Job title.</td></tr>
+    <tr><td>Introduction</td><td>Short description, shortened in the table.</td></tr>
+    <tr><td>Actions</td><td>View, show employees, edit, delete.</td></tr>
+  </table></div>
+  <h3>Rules to know</h3>
+  <ul>
+    <li><strong>Name</strong> is required, up to 50 characters.</li>
+    <li><strong>Introduction</strong> is optional, up to 2000 characters.</li>
+    <li>Delete asks for confirmation.</li>
+    <li>If the list fails to load, a retry message replaces the table and the presets button is hidden.</li>
+    <li>The presets pop-up opens once when the list is empty, unless dismissed.</li>
+  </ul>
+  <h3>Things to check when testing</h3>
+  <ul>
+    <li>Save with a server error: the side panel closes before the answer arrives.</li>
+    <li>Delete the last row on page 2: the table should go back to page 1.</li>
+    <li>Bulk delete where one position is refused: the others are deleted and the refused one stays ticked.</li>
+    <li>Delete a position held by employees; the screen itself does not block it.</li>
+  </ul>
+  <details class="collapse"><summary>For developers</summary><div class="card">
+    <p>Route <code>/company/positions</code>. Folder <code>tenants/modules/company/positions/</code>, built on the shared <code>@hro-ui/components/AppTableComponent</code>.</p>
+    <div class="tbl-wrap"><table>
+      <tr><th>Method</th><th>Path</th><th>Purpose</th></tr>
+      <tr><td>GET</td><td><code>/positions</code></td><td>List (paging, sort, <code>filter[name]</code>)</td></tr>
+      <tr><td>POST</td><td><code>/positions</code></td><td>Create</td></tr>
+      <tr><td>PUT</td><td><code>/positions/{id}</code></td><td>Update</td></tr>
+      <tr><td>DELETE</td><td><code>/positions/{id}</code></td><td>Delete</td></tr>
+      <tr><td>GET/POST</td><td><code>/presets/position</code>, <code>/presets/position/apply</code>, <code>/dismiss</code></td><td>Starter data</td></tr>
+    </table></div>
+    <p>Permissions: <code>read</code> / <code>create</code> / <code>update</code> / <code>delete position</code>. State: <code>positionList</code> slice (count for presets); other screens use <code>positions</code>.</p>
+  </div></details>
+</section>
+
+<section id="company-roles">
+  <div class="crumb">Company &rsaquo; Role &amp; Permission</div>
+  <h2>Role &amp; Permission</h2>
+  <p class="lede">Decide what different kinds of users may see and do. A role is a named set of permissions.</p>
+  <div class="meta"><span class="chip">List: <code>/company/roles</code></span><span class="chip">Create / edit: <code>/company/roles/save-role</code></span><span class="chip">Used by: users with role permission</span></div>
+  <h3>What you can do</h3>
+  <ul>
+    <li>List, view, create, edit and delete roles.</li>
+    <li>Delete several roles at once.</li>
+    <li>See the employees who have a role (needs permission to read employees).</li>
+    <li>Tick permissions per module, or all of them.</li>
+  </ul>
+  <h3>What you see on screen</h3>
+  <div class="tbl-wrap"><table>
+    <tr><th>Item</th><th>Meaning</th></tr>
+    <tr><td>Role table</td><td>Number, Name, Admin access, Actions. 10 per page.</td></tr>
+    <tr><td><span class="badge green">Admin allowed</span></td><td>Users with this role may use the admin area.</td></tr>
+    <tr><td><span class="badge gray">Employee only</span></td><td>Users are limited to the employee area.</td></tr>
+    <tr><td>Editor page</td><td>Name, Introduction, "Admin access" switch, permission tree grouped by module, and Save at the bottom.</td></tr>
+  </table></div>
+  <h3>How to create a role</h3>
+  <ol>
+    <li>Click <strong>Create Role</strong>.</li>
+    <li>Enter a name and, if wanted, an introduction.</li>
+    <li>Turn on <strong>Admin access</strong> to unlock the permission boxes.</li>
+    <li>Tick permissions. <strong>Expand All</strong> / <strong>Collapse All</strong> help with long lists.</li>
+    <li>Click <strong>Save</strong>. On success you return to the list.</li>
+  </ol>
+  <h3>Rules to know</h3>
+  <ul>
+    <li><strong>Name</strong> is required, up to 50 characters. Introduction is up to 2000.</li>
+    <li>Admin access is off for a new role.</li>
+    <li>Older roles without this setting count as admin, except those named "Employee" or "User".</li>
+    <li>The server refuses to delete protected roles or roles still assigned to users. Other selected roles are still deleted.</li>
+    <li>After editing a role you stay on the page. If it is your own role, your permissions reload.</li>
+    <li>If you came here from "Add employee", saving or going back returns you there.</li>
+  </ul>
+  <h3>Things to check when testing</h3>
+  <ul>
+    <li>Edit an admin role, switch Admin access off and save: already ticked permissions are still sent, only greyed out.</li>
+    <li>A user with "create role" but not "update role" does not see the All Permissions and Expand/Collapse controls.</li>
+    <li>Delete a role in use and check the error message.</li>
+    <li>With more than 100 roles, check all of them appear (the list loads up to 100).</li>
+  </ul>
+  <details class="collapse"><summary>For developers</summary><div class="card">
+    <p>Routes <code>/company/roles</code> (<code>read role</code>), <code>/company/roles/save-role</code> (<code>create role</code>), <code>/company/roles/save-role/:id</code> (<code>update role</code>). Folder <code>tenants/modules/company/roles-permissions/</code>.</p>
+    <div class="tbl-wrap"><table>
+      <tr><th>Method</th><th>Path</th><th>Purpose</th></tr>
+      <tr><td>GET</td><td><code>/roles?sort=-id</code></td><td>List (page size 100)</td></tr>
+      <tr><td>GET</td><td><code>/modules?include=modulesChild,modulesChild.permissions&amp;filter[parent]=true</code></td><td>Permission tree</td></tr>
+      <tr><td>GET</td><td><code>/roles/{id}?include=permissions</code></td><td>Load one role</td></tr>
+      <tr><td>POST</td><td><code>/roles?sort=-id</code></td><td>Create (<code>guard_name: api</code>)</td></tr>
+      <tr><td>PUT</td><td><code>/roles/{id}</code></td><td>Update, including permissions and <code>tenant_admin_access</code></td></tr>
+      <tr><td>DELETE</td><td><code>/roles/{id}</code></td><td>Delete, one call per role</td></tr>
+    </table></div>
+    <p>State: <code>roleList</code> and <code>modules</code> slices. The presets button was removed from this page.</p>
+  </div></details>
+</section>
+
+<section id="company-timezone">
+  <div class="crumb">Company &rsaquo; Timezone</div>
+  <h2>Timezone</h2>
+  <p class="lede">Set the company's default timezone. It is used across attendance and payroll.</p>
+  <div class="meta"><span class="chip">Address: <code>/company/settings/timezone</code></span><span class="chip">Used by: company administrators</span></div>
+  <h3>What you can do</h3>
+  <ul>
+    <li>Search for and choose a timezone.</li>
+    <li>Click <strong>Save</strong>.</li>
+  </ul>
+  <h3>What you see on screen</h3>
+  <div class="tbl-wrap"><table>
+    <tr><th>Item</th><th>Meaning</th></tr>
+    <tr><td>Company default timezone</td><td>The single drop-down on the page.</td></tr>
+    <tr><td>Recommended for {country}</td><td>Zones suggested for the company's country, listed first.</td></tr>
+    <tr><td>All timezones</td><td>Every other zone.</td></tr>
+  </table></div>
+  <h3>Rules to know</h3>
+  <ul>
+    <li>A value is required.</li>
+    <li>Vietnam is listed as "(GMT+07:00) Vietnam — Ho Chi Minh". The old name "Asia/Saigon" is treated as the same zone.</li>
+    <li>A branch can set its own timezone on the Branch page; otherwise it inherits this one.</li>
+  </ul>
+  <h3>Things to check when testing</h3>
+  <ul>
+    <li>Save, reload, and confirm the value stays. A "Timezone saved" message should appear.</li>
+    <li>Change the zone, then check times on attendance and payroll screens.</li>
+    <li>Open the page as a user without system-setting permission: it is still reachable.</li>
+  </ul>
+  <div class="callout assume"><span class="dot">&#9888;</span><p><strong>Known limit:</strong> the permission check for this page was relaxed, so any signed-in administrator can open it and press Save. Whether the change is accepted depends on the server.</p></div>
+  <details class="collapse"><summary>For developers</summary><div class="card">
+    <p>Route <code>/company/settings/timezone</code> (no route permission; code comment asks for a backend grant of <code>read system setting</code>). Folder <code>tenants/modules/company/settings/timezone/</code>.</p>
+    <div class="tbl-wrap"><table>
+      <tr><th>Method</th><th>Path</th><th>Purpose</th></tr>
+      <tr><td>GET</td><td><code>/company-timezone</code></td><td><code>timezone</code>, <code>country_code</code>, <code>candidates</code>, <code>is_default</code></td></tr>
+      <tr><td>PUT</td><td><code>/company-timezone</code></td><td>Save <code>timezone</code></td></tr>
+    </table></div>
+    <p>State: <code>companyTimezone</code> slice and saga. Zone list from <code>Intl.supportedValuesOf</code> in <code>ianaTimezones.ts</code>.</p>
+  </div></details>
+</section>
+
+<section id="hr-employee-add">
+  <div class="crumb">HR &rsaquo; Employee (Add)</div>
+  <h2>Employee (Add)</h2>
+  <p class="lede">A three-step form that creates a new employee and their login account.</p>
+  <div class="meta"><span class="chip">Address: <code>/hr/employees/add</code></span><span class="chip">Used by: people allowed to create employees</span></div>
+  <h3>What you can do</h3>
+  <ul>
+    <li>Fill in the three steps and press <strong>Add New Employee</strong> on the last one.</li>
+    <li>Press <strong>Register with User Information</strong> on step 1 to create the account now and complete the rest later.</li>
+    <li>Upload a profile photo (images only).</li>
+  </ul>
+  <h3>What you see on screen</h3>
+  <div class="tbl-wrap"><table>
+    <thead><tr><th>Step</th><th>Fields</th></tr></thead>
+    <tbody>
+      <tr><td>1. User Information</td><td>Name, role, photo, birthday, email, gender, password, citizen ID or passport, phone, date and place of issue, permanent address, current address</td></tr>
+      <tr><td>2. Employee Information</td><td>Join date, contract date, branch, employee code, department, direct manager, position, shift, leave policy, employment type, work arrangement, salary type, basic pay, currency, social insurance, allowances</td></tr>
+      <tr><td>3. Payroll Information</td><td>Tax code, tax residency, bank name, account number, account holder, dependents (name, relationship, date of birth, ID number)</td></tr>
+    </tbody>
+  </table></div>
+  <h3>How it works</h3>
+  <ol>
+    <li>Each step is checked before you can move forward. You can go back at any time.</li>
+    <li>Nothing is created until the final button, or <strong>Register with User Information</strong>.</li>
+    <li>After success you return to the Employee List.</li>
+    <li>If the server rejects the data, the form jumps to the first wrong field.</li>
+    <li>If it is unclear whether the employee was saved (for example the connection dropped), a warning appears and creating is blocked. Check the list, tick the confirmation box, then release the hold.</li>
+  </ol>
+  <h3>Rules to know</h3>
+  <div class="tbl-wrap"><table>
+    <thead><tr><th>Field</th><th>Rule</th></tr></thead>
+    <tbody>
+      <tr><td>Name</td><td>Required, 1 to 50 characters</td></tr>
+      <tr><td>Role, gender</td><td>Required</td></tr>
+      <tr><td>Birthday</td><td>Required, must be before today</td></tr>
+      <tr><td>Email</td><td>Required, valid format, not already used</td></tr>
+      <tr><td>Password</td><td>Required, 12 to 128 characters</td></tr>
+      <tr><td>Citizen ID or passport</td><td>Required, 4 to 20 characters</td></tr>
+      <tr><td>Phone</td><td>Required, 8 to 12 digits</td></tr>
+      <tr><td>Date of issue</td><td>Cannot be in the future</td></tr>
+      <tr><td>Addresses / place of issue</td><td>Up to 500 characters / up to 50 characters</td></tr>
+      <tr><td>Join date, contract date</td><td>Required. Contract date cannot be in the future</td></tr>
+      <tr><td>Branch, department, position, shift, employment type</td><td>Required</td></tr>
+      <tr><td>Employee code</td><td>Required, 1 to 20 characters. The next code is suggested and you can press <strong>Use</strong></td></tr>
+      <tr><td>Direct manager</td><td>Required (you may choose "No one"). Only people in the same department or a parent department are offered</td></tr>
+      <tr><td>Employment type</td><td>Official, Probationary, Intern, Trainee or Freelancer</td></tr>
+      <tr><td>Work arrangement / salary type</td><td>Full-time or Part-time / Monthly, Hourly or Daily</td></tr>
+      <tr><td>Currency</td><td>Required when basic pay is filled in</td></tr>
+      <tr><td>Social insurance</td><td>Yes or No. If Yes, a salary base must be chosen</td></tr>
+      <tr><td>Bank account holder</td><td>Capital letters without accents and spaces only. Account number up to 30 characters</td></tr>
+      <tr><td>Dependents</td><td>Each added row needs a name</td></tr>
+    </tbody>
+  </table></div>
+  <h3>Things to check when testing</h3>
+  <ul>
+    <li>Try a used email and a used employee code: the form should point to that field.</li>
+    <li>Change department after picking a manager: a manager who no longer qualifies is cleared.</li>
+    <li>Double-click the final button: only one employee should be created.</li>
+    <li>Register with User Information only, then open the profile and complete it step by step with <strong>Save this tab</strong>.</li>
+    <li>Reach your plan's employee limit: a seat limit message should appear.</li>
+  </ul>
+  <details class="collapse"><summary>For developers</summary><div class="card">
+    <p>Route <code>/hr/employees/add</code>. Main files: <code>tenants/modules/human-resources/employees/CreateEmployee/</code> (<code>index.tsx</code>, <code>UserInformationTab</code>, <code>EmployeeInformationTab</code>, <code>PayrollInformationTab</code>, <code>directManager.ts</code>, <code>createEmployeeFailure.ts</code>, <code>createEmployeeReceipt.ts</code>).</p>
+    <div class="tbl-wrap"><table>
+      <thead><tr><th>Method</th><th>Path</th><th>Purpose</th></tr></thead>
+      <tbody>
+        <tr><td>POST</td><td><code>/users</code></td><td>Create account and employee (<code>user_information_only</code> for step 1 only)</td></tr>
+        <tr><td>GET</td><td><code>/employees/next-code</code></td><td>Suggested employee code</td></tr>
+      </tbody>
+    </table></div>
+    <p>Permission: <code>create employee</code>. State: <code>employeesSlice</code> / <code>employeesSaga</code> (<code>takeLeading</code> on create). Each attempt carries a <code>creation_reference</code>; an unknown outcome is kept in storage per tenant and operator.</p>
+  </div></details>
+</section>
+
+<section id="hr-employee-list">
+  <div class="crumb">HR &rsaquo; Employee List</div>
+  <h2>Employee List</h2>
+  <p class="lede">Find employees, open their profile, edit them, remove them, and import or export them in bulk.</p>
+  <div class="meta"><span class="chip">Address: <code>/hr/employees</code></span><span class="chip">Used by: people allowed to view employees</span></div>
+  <h3>What you can do</h3>
+  <ul>
+    <li>Search by name and filter by branch, department, position and shift.</li>
+    <li>Switch between <strong>Current employees</strong> and <strong>Former employees</strong>.</li>
+    <li>Sort columns, and choose 10 or more rows per page.</li>
+    <li>View, edit or delete an employee. Click a row to open the profile.</li>
+    <li><strong>Create User</strong>, <strong>Import</strong>, <strong>Template</strong> and <strong>Export</strong>.</li>
+  </ul>
+  <h3>What you see on screen</h3>
+  <div class="tbl-wrap"><table>
+    <thead><tr><th>Item</th><th>Meaning</th></tr></thead>
+    <tbody>
+      <tr><td>Summary line</td><td>Total employees, on leave today, official and probation counts</td></tr>
+      <tr><td>Columns</td><td>Employee (name and email), Branch, Department (with parent), Position, Shift (with hours), Action</td></tr>
+      <tr><td>Former list</td><td>Adds "Offboarded on" date and a <strong>Show again</strong> button</td></tr>
+      <tr><td>Role tag</td><td>Appears when the list is filtered by role; close it to remove the filter</td></tr>
+    </tbody>
+  </table></div>
+  <h3>Removing an employee</h3>
+  <p>The delete button opens <strong>Employee options</strong>. "Hide" is preselected.</p>
+  <div class="tbl-wrap"><table>
+    <thead><tr><th>Option</th><th>Account</th><th>Where they go</th><th>Undo?</th></tr></thead>
+    <tbody>
+      <tr><td><span class="badge blue">Hide employee</span></td><td>Stays active</td><td>Former employees</td><td>Yes, with Show again</td></tr>
+      <tr><td><span class="badge red">Offboard</span></td><td>Deactivated</td><td>Removed from both lists</td><td>No</td></tr>
+    </tbody>
+  </table></div>
+  <p>Attendance, payroll and contract history is kept in both cases.</p>
+  <h3>Importing employees</h3>
+  <ol>
+    <li>Press <strong>Template</strong> and fill in the downloaded file.</li>
+    <li>Press <strong>Import</strong> and choose what to do with people who already exist: skip (default), update, or replace.</li>
+    <li>Upload a CSV or XLSX file and check the preview. The preview cannot be edited.</li>
+    <li>Press <strong>Commit employees</strong> to save the valid rows.</li>
+  </ol>
+  <ul>
+    <li>Required columns: employee code, name, email, role, join date, branch, department, position, shift.</li>
+    <li>Dates: <code>YYYY-MM-DD</code> or <code>DD/MM/YYYY</code>. Passwords are generated by the system.</li>
+  </ul>
+  <h3>Employee profile</h3>
+  <p>The header shows photo, name, status, position, department, branch and code. It has <strong>Edit</strong> and, if you may view contracts, <strong>Employment contracts</strong>.</p>
+  <div class="tbl-wrap"><table>
+    <thead><tr><th>Tab</th><th>What it shows</th></tr></thead>
+    <tbody>
+      <tr><td>Overview</td><td>Personal, identity, employee, payroll, tax and bank details. Shift, leave policy, allowance, insurance base and dependents open a detail window</td></tr>
+      <tr><td>Attendance</td><td>Daily check-in, check-out and hours, summary figures, this week's view. Periods: this month, last month or a custom date range</td></tr>
+      <tr><td>Payslip</td><td>Pick a year and month to see that payslip, with a print button. Future months are disabled</td></tr>
+      <tr><td>Requests</td><td>Request history with filters (all, wait review, approved, rejected, cancelled). Waiting requests have <strong>Approve</strong> and <strong>Reject</strong> with a comment</td></tr>
+      <tr><td>Leave</td><td>Total, used and remaining days, the leave policy, the approver and leave request history</td></tr>
+    </tbody>
+  </table></div>
+  <h3>Editing an employee</h3>
+  <ul>
+    <li>Same three steps as <a href="#hr-employee-add">Employee (Add)</a>. Email cannot be changed, and there is no password field to change.</li>
+    <li><strong>Save</strong> checks all three steps and opens the first one with an error.</li>
+    <li>If the profile is incomplete (no join date), the button is <strong>Save this tab</strong>.</li>
+    <li>Changing the salary type needs <strong>Save salary settings</strong> and a confirmation showing the old and new unit.</li>
+  </ul>
+  <h3>Things to check when testing</h3>
+  <ul>
+    <li>Open a profile and press Back: page number and page size should be kept.</li>
+    <li>Hide then Show again; offboard and confirm the person is in neither list.</li>
+    <li>Each action button appears only with the matching right (view, create, edit, delete).</li>
+    <li>If the list fails to load, an error with <strong>Retry</strong> appears.</li>
+    <li>Import a file with bad rows: errors should be listed per row.</li>
+  </ul>
+  <div class="callout assume"><span class="dot">&#9888;</span><p><strong>Known limit:</strong> in the profile's Requests tab, the eye button on an already decided request does nothing for administrators. Administrators also cannot create a request for an employee.</p></div>
+  <div class="callout assume"><span class="dot">&#9888;</span><p><strong>Known limit:</strong> Export applies the search, branch, department, position and shift filters, but not the Former employees switch or the role tag.</p></div>
+  <details class="collapse"><summary>For developers</summary><div class="card">
+    <p>Routes <code>/hr/employees</code>, <code>/hr/employees/:id</code> (profile tab in <code>?tab=</code>). Main files in <code>tenants/modules/human-resources/employees/</code>: <code>index.tsx</code>, <code>EmployeeListing/</code>, <code>EmployeeTable/</code>, <code>DetailView/</code>, <code>employeeImportExportApi.ts</code>, <code>redux/</code>.</p>
+    <div class="tbl-wrap"><table>
+      <thead><tr><th>Method</th><th>Path</th><th>Purpose</th></tr></thead>
+      <tbody>
+        <tr><td>GET</td><td><code>/employees?include=...&amp;include_summary=1</code></td><td>List with headcount (<code>former=1</code> for former)</td></tr>
+        <tr><td>GET</td><td><code>/employees/{id}</code>, <code>/users/{id}</code></td><td>Profile</td></tr>
+        <tr><td>PUT</td><td><code>/employees/{id}</code> and the user update</td><td>Save changes</td></tr>
+        <tr><td>DELETE</td><td><code>/employees/{id}</code> (<code>?mode=hide</code>)</td><td>Offboard or hide</td></tr>
+        <tr><td>POST</td><td><code>/employees/{id}/restore</code></td><td>Show again</td></tr>
+        <tr><td>GET</td><td><code>/employees/import/template</code>, <code>/employees/export</code></td><td>File downloads</td></tr>
+        <tr><td>POST</td><td><code>/employees/import/preview</code>, <code>/employees/import/{batchId}/commit</code></td><td>Import</td></tr>
+      </tbody>
+    </table></div>
+    <p>Permissions: <code>read</code>, <code>create</code>, <code>update</code>, <code>delete employee</code>; contract button needs <code>read contract</code>.</p>
+  </div></details>
+</section>
+
+<section id="attendance-records">
+  <div class="crumb">Attendance &rsaquo; Attendance</div>
+  <h2>Attendance</h2>
+  <p class="lede">The daily record of who checked in and out, and whether they were on time. HR can review, correct, import and export these records.</p>
+  <div class="meta"><span class="chip">Address: <code>/attendance/records</code></span><span class="chip">Used by: company users with attendance access (HR, managers)</span></div>
+  <h3>What you can do</h3>
+  <ul>
+    <li>Pick a date or date range: Today (default), Yesterday, Last 7 / 14 / 30 / 90 Days, Last 12 Months, or custom dates.</li>
+    <li>Switch between the status tabs: All, On time, Late, Early, No check-in, No check-out, On leave.</li>
+    <li><strong>Filter</strong> by name, working status (On site, Work from home, Leave), branch, shift, department, and check-in / check-out source.</li>
+    <li>View one record in a side panel (eye icon) or edit it (pencil icon).</li>
+    <li>Click an employee's name to open their attendance tab in the employee profile.</li>
+    <li><strong>Import</strong> records from a CSV/XLSX file, download the blank <strong>Template</strong>, or <strong>Export</strong> a date range.</li>
+  </ul>
+  <h3>What you see on screen</h3>
+  <div class="tbl-wrap"><table>
+    <thead><tr><th>Item</th><th>Meaning</th></tr></thead>
+    <tbody>
+      <tr><td>Attendance Rate</td><td>Share of employees who checked in during the selected dates.</td></tr>
+      <tr><td>On-Time Rate</td><td>Share of check-ins that were on time, with the count.</td></tr>
+      <tr><td>Late / No check-in cards</td><td>Number of late arrivals, and employees without a check-in.</td></tr>
+      <tr><td>Employee, Date, Shift</td><td>Who, which day, and their planned working hours.</td></tr>
+      <tr><td>Check-in / Check-out</td><td>Actual times. A small icon shows the source: phone (mobile app), screen (kiosk), pencil (manual or web). Hover for details.</td></tr>
+      <tr><td>Status</td><td>One label per row. Late and Early also show how long.</td></tr>
+      <tr><td>Working</td><td>Time worked. The server figure is used; if missing, the screen estimates it from shift start and break.</td></tr>
+    </tbody>
+  </table></div>
+  <h3>How it works</h3>
+  <h4>Correcting a record</h4>
+  <ol>
+    <li>Press the pencil icon, or open the record and press <strong>Edit</strong>.</li>
+    <li>Change check-in time, check-out time and the branch for each. The employee name is locked.</li>
+    <li>Save. A success or error message appears and the list reloads.</li>
+  </ol>
+  <h4>Importing a file</h4>
+  <ol>
+    <li>Press <strong>Import</strong> and choose what to do with duplicates: skip (default), update, or replace existing records.</li>
+    <li>Upload the file and check the preview. Preview rows cannot be edited.</li>
+    <li>Commit the valid rows.</li>
+  </ol>
+  <h4>Viewing a record</h4>
+  <p>The side panel shows the employee, shift, date, and for check-in and check-out: time, branch, location, note and source. If someone punched outside the allowed area, a warning icon and a <strong>View map</strong> button appear.</p>
+  <h3>Rules to know</h3>
+  <ul>
+    <li>Row status is decided in this order: On leave, No check-in, No check-out, Early (left early), On time (arrived on time or early), Late.</li>
+    <li>So a person who arrived late and left early is labelled <span class="badge red">Early</span>.</li>
+    <li>When editing, check-in, check-out and both branches are all required. You cannot move a time to another day.</li>
+    <li>Import file needs employee code, date and check-in. Dates: YYYY-MM-DD or DD/MM/YYYY.</li>
+    <li>Records of deleted employees are hidden from the date of deletion onwards.</li>
+    <li>Times follow the company time zone. If it is empty or UTC, Vietnam time is used.</li>
+    <li>The list is sorted oldest date first, 10 rows per page (10 / 20 / 50 / 100).</li>
+  </ul>
+  <h3>Things to check when testing</h3>
+  <ul>
+    <li>Each status tab returns the matching rows. A row found under "Late" may be labelled "Early" or "No check-out".</li>
+    <li>Edit a record that has no check-out: saving requires one.</li>
+    <li>Night shifts: check that times crossing midnight can be viewed and corrected.</li>
+    <li>Import the same file twice with each duplicate option.</li>
+    <li>Export uses only the date range, not the other filters.</li>
+    <li>Stop the server or block the request: an error with Retry should show, and figures show "—" instead of 0.</li>
+  </ul>
+  <div class="callout assume"><span class="dot">&#9888;</span><p><strong>Known limit:</strong> The numbers on the status tabs count only the rows on the current page, so choosing one tab makes most other tabs show 0.</p></div>
+  <div class="callout assume"><span class="dot">&#9888;</span><p><strong>Known limit:</strong> The four summary cards follow the date range but do not refresh when other filters change, even though they say "In the current result set". The first card's caption says "records" but the number is employees.</p></div>
+  <div class="callout assume"><span class="dot">&#9888;</span><p><strong>Known limit:</strong> There is no button to add a new record by hand on this screen. Import is the way to add records here.</p></div>
+  <div class="callout assume"><span class="dot">&#9888;</span><p><strong>Known limit:</strong> The Import, Template and Export buttons are not hidden by permission on screen. The record panel does not show an edit history.</p></div>
+  <details class="collapse"><summary>For developers</summary><div class="card">
+    <p>Route <code>/attendance/records</code>. Folder <code>tenants/modules/attendance/records/</code>: <code>index.tsx</code>, <code>components/AttendanceRecordsTable</code>, <code>components/AttendanceKpiStrip</code>, <code>FilterForm</code>, <code>AttendanceDetail</code>, <code>SaveAttendance</code>, <code>attendanceImportExportApi.ts</code>, <code>redux/</code> (slice and saga), <code>utils/</code> (status, query params, time zone).</p>
+    <div class="tbl-wrap"><table>
+      <thead><tr><th>Method</th><th>Path</th><th>Purpose</th></tr></thead>
+      <tbody>
+        <tr><td>GET</td><td><code>attendances</code></td><td>List (filter, page, sort, <code>filter[displayable]=1</code>)</td></tr>
+        <tr><td>GET</td><td><code>attendances-summary</code></td><td>Summary cards</td></tr>
+        <tr><td>GET</td><td><code>/attendances/{id}</code></td><td>Record detail</td></tr>
+        <tr><td>GET</td><td>branch detail, <code>/users/{id}</code></td><td>Branch name and avatar for the panel</td></tr>
+        <tr><td>PUT</td><td><code>attendances/{id}</code></td><td>Save a correction (time only, <code>HH:mm:ss</code>)</td></tr>
+        <tr><td>GET</td><td><code>attendances/import/template</code>, <code>attendances/export</code></td><td>Downloads</td></tr>
+        <tr><td>POST</td><td><code>attendances/import/preview</code>, <code>attendances/import/{batch}/commit</code></td><td>Import</td></tr>
+      </tbody>
+    </table></div>
+    <p>Permissions: the route accepts any of <code>read/create/update/delete attendance</code>; the menu needs <code>read attendance</code>; eye and pencil icons need read and update. Location names come from a Google geocoding lookup.</p>
+    <p><code>CreateAttendance</code> is mounted but nothing opens it. <code>AttendanceList</code>, <code>AttendanceTrendPanel</code> and <code>AttendanceNeedsAttention</code> (mock data) are not used by this page.</p>
+  </div></details>
+</section>
+
+<section id="attendance-shift">
+  <div class="crumb">Attendance &rsaquo; Shift</div>
+  <h2>Shift List</h2>
+  <p class="lede">Define the company's working hours. Attendance uses a shift to decide who is late or left early.</p>
+  <div class="meta"><span class="chip">Address: <code>/attendance/shifts</code></span><span class="chip">Used by: HR / administrators</span></div>
+  <h3>What you can do</h3>
+  <ul>
+    <li><strong>Create Shift</strong>, edit a shift, or delete one or several.</li>
+    <li>Search shifts by name and sort by name, start time or end time.</li>
+    <li>Press the people icon to open the Employee List filtered to that shift.</li>
+  </ul>
+  <h3>What you see on screen</h3>
+  <div class="tbl-wrap"><table>
+    <thead><tr><th>Item</th><th>Meaning</th></tr></thead>
+    <tbody>
+      <tr><td>No., Name</td><td>Row number and shift name.</td></tr>
+      <tr><td>Start time / End time</td><td>Default hours. Shown as AM/PM in English, 24-hour in Vietnamese.</td></tr>
+      <tr><td>Work time, Break time</td><td>Form fields for default hours and an optional break.</td></tr>
+      <tr><td>Monday to Sunday</td><td>Each day has an on/off switch and its own hours. Off days show "Off day".</td></tr>
+      <tr><td>Work hours</td><td>Weekly total (break removed). Turns red above 48 hours.</td></tr>
+    </tbody>
+  </table></div>
+  <h3>How it works</h3>
+  <ol>
+    <li>Press <strong>Create Shift</strong> and enter a name and the work time.</li>
+    <li>All seven days, weekends included, are switched on with those hours.</li>
+    <li>Turn off rest days or change a day's hours. Add a break if needed.</li>
+    <li>Save. Above 48 hours a week, you are asked to confirm with <strong>Save anyway</strong>.</li>
+  </ol>
+  <h3>Rules to know</h3>
+  <ul>
+    <li>Name is required, 4 to 30 characters.</li>
+    <li>Start and end are required and cannot be the same. An end earlier than the start means an overnight shift.</li>
+    <li>Break is optional. If used, fill both times; it must fit inside every working day and leave some working time.</li>
+    <li>The 48-hour limit is a warning, not a block.</li>
+    <li>Changing the default work time turns every day on again with the new hours, also when editing.</li>
+  </ul>
+  <h3>Things to check when testing</h3>
+  <ul>
+    <li>Name of 3, 4, 30 characters.</li>
+    <li>Enter 09:00 to 18:00 with a 1-hour break: seven days gives 56 hours and a warning.</li>
+    <li>Overnight shift with a break after midnight.</li>
+    <li>Edit a shift with days off, then change the default time: days off come back on.</li>
+    <li>Save a duplicate name and check the error message.</li>
+    <li>Delete a shift that employees are assigned to (server decides; not confirmed here).</li>
+  </ul>
+  <div class="callout assume"><span class="dot">&#9888;</span><p><strong>Known limit:</strong> The form closes as soon as you press Save. If the server rejects the shift, you see a message but must type it again.</p></div>
+  <div class="callout assume"><span class="dot">&#9888;</span><p><strong>Known limit:</strong> The edit icon appears for anyone who can view shifts, even without edit rights.</p></div>
+  <details class="collapse"><summary>For developers</summary><div class="card">
+    <p>Route <code>/attendance/shifts</code>. Folder <code>tenants/modules/attendance/shifts/</code>: <code>ShiftList</code>, <code>ShiftTable</code>, <code>SaveShift/ShiftForm.tsx</code>, <code>utils/shiftTime.ts</code>, <code>redux/</code>. Redux state <code>state.shift</code>.</p>
+    <div class="tbl-wrap"><table>
+      <thead><tr><th>Method</th><th>Path</th><th>Purpose</th></tr></thead>
+      <tbody>
+        <tr><td>GET</td><td><code>/shifts</code></td><td>List, search <code>filter[name]</code>, sort, page</td></tr>
+        <tr><td>POST</td><td><code>/shifts</code></td><td>Create (name, times, seven day objects or null, <code>break_time</code>)</td></tr>
+        <tr><td>PUT</td><td><code>shifts/{id}</code></td><td>Update</td></tr>
+        <tr><td>DELETE</td><td><code>shifts/{id}</code></td><td>Delete, one request per shift</td></tr>
+      </tbody>
+    </table></div>
+    <p>Permissions: route accepts any of <code>read/create/update/delete shift</code>; page content needs read; Create needs create; delete and row selection need delete. An <code>action</code> query parameter opens the create form, and a redirect parameter sends the user back after saving. <code>FIlterForm</code> and <code>ShiftHeader</code> are not used by the page.</p>
+  </div></details>
+</section>
+
+<section id="attendance-face-kiosk">
+  <div class="crumb">Attendance &rsaquo; Face Kiosk</div>
+  <h2>Face Kiosk</h2>
+  <p class="lede">Manage the tablets where employees check in and out by showing their face. This web page is for administration only; the camera and check-in happen in the separate kiosk app.</p>
+  <div class="meta"><span class="chip">Address: <code>/attendance/face-kiosk/devices</code></span><span class="chip">Used by: HR and office administrators</span></div>
+  <h3>What you can do</h3>
+  <ul>
+    <li><strong>Kiosk Devices</strong> tab: list tablets and create a <strong>Setup Code</strong> to connect a new one.</li>
+    <li><strong>Device Detail</strong> (click a device name): change status, Disable, Rotate Token, Reset Admin PIN.</li>
+    <li><strong>Enrollment Status</strong> tab: see whose face is registered, ask someone to register again, or revoke a face record.</li>
+    <li><strong>Pilot Checklist</strong> tab: read the launch conditions for the first kiosk.</li>
+  </ul>
+  <h3>What you see on screen</h3>
+  <div class="tbl-wrap"><table>
+    <thead><tr><th>Item</th><th>Meaning</th></tr></thead>
+    <tbody>
+      <tr><td>Device status</td><td><span class="badge amber">Pending</span> <span class="badge green">Active</span> <span class="badge red">Disabled</span></td></tr>
+      <tr><td>Last Heartbeat</td><td>Last time the tablet contacted the server.</td></tr>
+      <tr><td>Admin PIN</td><td>Ready, or Reset pending until the tablet next contacts the server.</td></tr>
+      <tr><td>Enrollment</td><td>Not enrolled, Enrolled, Revoked, Needs re-enrollment.</td></tr>
+      <tr><td>Consent</td><td>Whether the employee's agreement is Current, Missing or Outdated.</td></tr>
+      <tr><td>Quality, Captures</td><td>Score of the stored face record and number of photos used.</td></tr>
+      <tr><td>Summary cards</td><td>Total employees, Enrolled, Not enrolled.</td></tr>
+    </tbody>
+  </table></div>
+  <h3>How it works</h3>
+  <h4>Connecting a new tablet</h4>
+  <ol>
+    <li>Press <strong>Setup Code</strong>. Optionally pick a branch, and set how long the code lasts.</li>
+    <li>The window shows a <strong>Tenant ID</strong> (your company's ID) and the <strong>Setup code</strong>.</li>
+    <li>Type both into the kiosk app before the code expires.</li>
+  </ol>
+  <h4>Maintaining a tablet</h4>
+  <ul>
+    <li><strong>Rotate Token</strong> issues a new secret key for the tablet. Save it in the kiosk app before closing the window.</li>
+    <li><strong>Reset Admin PIN</strong> asks for confirmation. The tablet stays connected and asks for a new PIN.</li>
+    <li><strong>Revoke</strong> asks for confirmation. The employee cannot use face check-in until registered again.</li>
+  </ul>
+  <h3>Rules to know</h3>
+  <ul>
+    <li>Setup code lifetime: 5 to 1440 minutes, default 60. No branch means all branches.</li>
+    <li>Revoke is only available for employees who are Enrolled.</li>
+    <li>You can search employees and filter by branch and enrollment status.</li>
+  </ul>
+  <h3>Things to check when testing</h3>
+  <ul>
+    <li>Changing device status, Disable and Rotate Token act immediately, with no confirmation.</li>
+    <li>The re-enrollment <strong>Request</strong> button works for any status, also without confirmation.</li>
+    <li>Use an expired setup code in the kiosk app.</li>
+    <li>Reset the PIN while the tablet is offline, then reconnect it.</li>
+    <li>With more than 100 employees, check that everyone can be found.</li>
+  </ul>
+  <div class="callout assume"><span class="dot">&#9888;</span><p><strong>Known limit:</strong> Event Logs and Review Queue (failed face check-ins) exist in the code but are hidden. Their addresses send you back to the device list.</p></div>
+  <div class="callout assume"><span class="dot">&#9888;</span><p><strong>Known limit:</strong> The Pilot Checklist is fixed text in the code (2 Ready, 3 Needs decision). It cannot be updated on screen.</p></div>
+  <div class="callout assume"><span class="dot">&#9888;</span><p><strong>Known limit:</strong> Enrollment loads at most 100 employees; the device list shows only what the server returns in one request. Viewing permission is enough to see all action buttons (the server may still refuse).</p></div>
+  <details class="collapse"><summary>For developers</summary><div class="card">
+    <p>Routes under <code>/attendance/face-kiosk</code>: <code>devices</code>, <code>devices/:deviceId</code>, <code>enrollment</code>, <code>pilot</code>; <code>events</code> and <code>review</code> redirect to <code>devices</code>. Files: <code>tenants/modules/attendance/face-kiosk/index.tsx</code>, <code>api.ts</code>, <code>types.ts</code>. Local component state only.</p>
+    <p>All paths start with <code>/admin/kiosk</code> unless noted.</p>
+    <div class="tbl-wrap"><table>
+      <thead><tr><th>Method</th><th>Path</th><th>Purpose</th></tr></thead>
+      <tbody>
+        <tr><td>GET</td><td><code>/devices</code>, <code>/devices/{id}</code></td><td>List and detail</td></tr>
+        <tr><td>POST</td><td><code>/devices/setup-codes</code></td><td>Create setup code</td></tr>
+        <tr><td>PATCH</td><td><code>/devices/{id}</code></td><td>Change status</td></tr>
+        <tr><td>POST</td><td><code>/devices/{id}/disable</code>, <code>/rotate-token</code>, <code>/admin-pin-reset</code></td><td>Device actions</td></tr>
+        <tr><td>GET</td><td><code>/employees</code>, <code>/employees/{id}/face-template-status</code></td><td>Enrollment</td></tr>
+        <tr><td>POST</td><td><code>/employees/{id}/request-reenrollment</code></td><td>Ask to enroll again</td></tr>
+        <tr><td>DELETE</td><td><code>/employees/{id}/face-template</code></td><td>Revoke</td></tr>
+        <tr><td>GET</td><td><code>/branches</code> (not under admin)</td><td>Branch dropdown</td></tr>
+        <tr><td>GET/POST</td><td><code>/clock-events</code>, <code>/clock-events/{id}/mark-reviewed</code></td><td>Only used by the hidden views</td></tr>
+      </tbody>
+    </table></div>
+    <p>Permission: <code>read attendance</code> (menu and route). The Tenant ID shown comes from browser auth storage.</p>
+  </div></details>
+</section>
+
+<section id="payroll-setting">
+  <div class="crumb">Payroll &rsaquo; Setting</div>
+  <h2>Setting (page title: Company setting)</h2>
+  <p class="lede">Company-wide rules for payroll: how recorded time is rounded, how lateness is treated, which days one pay period covers and when salary is paid.</p>
+  <div class="meta"><span class="chip">Address: <code>/payroll/settings</code></span><span class="chip">Used by: company admin / HR</span></div>
+  <h3>What you can do</h3>
+  <ul>
+    <li>Set the time rounding and late / early rules.</li>
+    <li>Set the payroll term (pay period) and salary payment day.</li>
+    <li>Press <strong>Save</strong>, or <strong>Cancel</strong> to go back to the last saved values.</li>
+  </ul>
+  <h3>What you see on screen</h3>
+  <div class="tbl-wrap"><table>
+    <thead><tr><th>Item</th><th>Meaning</th></tr></thead>
+    <tbody>
+      <tr><td>Record time rounding</td><td>Don't round, Round up or Round down.</td></tr>
+      <tr><td>Unit time</td><td>Rounding step: 5, 10, 15 or 30 minutes. Disabled when rounding is off.</td></tr>
+      <tr><td>Apply to</td><td>Late check-in + early check-out, late only, or early only.</td></tr>
+      <tr><td>Grace count / payroll period</td><td>How many small delays are forgiven (0 to 5).</td></tr>
+      <tr><td>Grace window</td><td>How long a delay can be to count as small: 5, 10, 15, 20 or 30 minutes.</td></tr>
+      <tr><td>Grace display</td><td>Fixed to "Mark late / early". It cannot be changed.</td></tr>
+      <tr><td>After grace</td><td>Round up to a unit, or count actual minutes.</td></tr>
+      <tr><td>Round-up unit</td><td>5, 10, 15 or 30 minutes. Disabled when counting actual minutes.</td></tr>
+      <tr><td>Payroll term: Date (from) / Date (To)</td><td>Start day of each period. The end day is filled in automatically.</td></tr>
+      <tr><td>Payment month</td><td>The month the term closes in, or the month after.</td></tr>
+      <tr><td>Salary payment day</td><td>Day 1 to 31. If it is a day off or holiday: no adjustment, previous working day, or next working day.</td></tr>
+    </tbody>
+  </table></div>
+  <h3>Rules to know</h3>
+  <ul>
+    <li>Changes apply only to payroll periods created from now on. Existing periods keep their dates and deduction rules.</li>
+    <li>Until the settings are saved, a warning is shown. New periods then follow the calendar month and late / early time is deducted without grace.</li>
+    <li>If "from" is the 1st or "Last day", the term is the calendar month. Otherwise it ends on the day before "from" in the next month (for example 26 to 25).</li>
+    <li>Grace only removes the pay deduction. Attendance screens still show the real late or early time.</li>
+  </ul>
+  <h3>Things to check when testing</h3>
+  <ul>
+    <li>Save, reload the page and confirm every value is kept.</li>
+    <li>Choose different "from" days and check the "To" day and the explanation sentence.</li>
+    <li>Switch rounding to "Don't round": Unit time must be disabled.</li>
+    <li>Cancel after editing must restore the saved values.</li>
+    <li>If loading fails, an error and a Refresh button appear, with no sample values.</li>
+    <li>Choose payment day 31 and create a short month (for example February).</li>
+  </ul>
+  <div class="callout assume"><span class="dot">&#9888;</span><p><strong>Known limit:</strong> The screen itself does not check the "payroll setting" permission, so any signed-in company user can open it. Whether saving is allowed depends on the server.</p></div>
+  <details class="collapse"><summary>For developers</summary><div class="card">
+    <p>Route <code>/payroll/settings</code>, no route permission; menu gate <code>tenant</code>. State: <code>payrollSetting</code> slice and <code>payrollSettingSaga</code>.</p>
+    <p>Files: <code>tenants/modules/payroll/settings/</code> (<code>PayrollSettingForm</code>, <code>PaymentDayPicker</code>, <code>usePayrollTerm</code>), <code>settings/shared/lateEarlyCalculation.ts</code>.</p>
+    <div class="tbl-wrap"><table>
+      <thead><tr><th>Method</th><th>Path</th><th>Purpose</th></tr></thead>
+      <tbody>
+        <tr><td>GET</td><td><code>/payroll-settings</code></td><td>Load settings</td></tr>
+        <tr><td>PUT</td><td><code>/payroll-settings</code></td><td>Save (also sends <code>roundingUnitMinutes</code> for older servers)</td></tr>
+      </tbody>
+    </table></div>
+    <p>Mock data is used only when the build sets <code>VITE_PAYROLL_API_LIVE=false</code> (applies to settings, the old payslip page and unused grid sagas).</p>
+  </div></details>
+</section>
+
+<section id="payroll-allowance">
+  <div class="crumb">Payroll &rsaquo; Allowance</div>
+  <h2>Allowance (page title: Allowances)</h2>
+  <p class="lede">The list of extra pay items (lunch, phone, position and so on): how much, how often, whether taxed, and who receives them.</p>
+  <div class="meta"><span class="chip">Address: <code>/payroll/allowances</code></span><span class="chip">Used by: company admin / HR</span></div>
+  <h3>What you can do</h3>
+  <ul>
+    <li>Create, view, edit and delete allowances, one at a time or several together.</li>
+    <li>Filter by name, schedule and applied target; choose which columns to show.</li>
+    <li>Use the preset button to add ready-made items. It opens by itself when the list is empty, unless it was dismissed before.</li>
+  </ul>
+  <h3>What you see on screen</h3>
+  <div class="tbl-wrap"><table>
+    <thead><tr><th>Item</th><th>Meaning</th></tr></thead>
+    <tbody>
+      <tr><td>Ordinal number</td><td>Row number on the list (not the database ID).</td></tr>
+      <tr><td>Allowance name</td><td>Name of the pay item.</td></tr>
+      <tr><td>Amount</td><td>Fixed VND amount, or "Uncertain" when it changes each period.</td></tr>
+      <tr><td>Assign schedule</td><td>Monthly, Quarterly or Yearly.</td></tr>
+      <tr><td>PIT</td><td>Taxable, Non-taxable or Non-taxable capped. A warning tag shows if payroll cannot use the tax setting.</td></tr>
+      <tr><td>SI Base</td><td>"Included" is shown for taxable items.</td></tr>
+      <tr><td>Applied target</td><td>First target, then "+n" for the others.</td></tr>
+    </tbody>
+  </table></div>
+  <h3>How it works: creating an allowance</h3>
+  <ol>
+    <li>Press <strong>Create allowance</strong>. A side panel opens.</li>
+    <li>Enter the name, amount type (Certain or Uncertain), amount and schedule.</li>
+    <li>For Quarterly, you may pick one month in each quarter.</li>
+    <li>Choose the tax option.</li>
+    <li>Choose who receives it: All, Branch, Department, Position or Employee. Several targets can be added.</li>
+    <li>Optionally add a description, then press <strong>Create</strong>.</li>
+  </ol>
+  <h3>Rules to know</h3>
+  <ul>
+    <li>Name is required, 1 to 30 characters, without special characters.</li>
+    <li>Amount is required for "Certain" and cannot be negative.</li>
+    <li>Description is optional, at most 2,000 characters, without special characters such as - ( ) / :</li>
+    <li>Choosing "All" removes all other targets.</li>
+    <li>"Non-taxable capped" cannot be selected. An existing item of this kind cannot be edited or newly assigned until the policy is supported.</li>
+  </ul>
+  <h3>Things to check when testing</h3>
+  <ul>
+    <li>Save with empty name, a name with symbols, a name of 31 characters, and no amount.</li>
+    <li>Force a server error on save: the panel closes anyway and only an error message appears, so typed data is lost.</li>
+    <li>Filter by applied target with more than one page of data.</li>
+    <li>Edit an item with several targets and confirm all are kept.</li>
+    <li>Sign in without the create, update or delete permission: the matching buttons disappear.</li>
+    <li>Try very small or very large amounts. Limit messages exist in the text files, but this form does not apply them.</li>
+  </ul>
+  <div class="callout assume"><span class="dot">&#9888;</span><p><strong>Known limits:</strong> The "applied target" filter only searches the rows already loaded on the current page. The "SI Base" column is guessed on screen from the tax type, not read from the server. The list has no CSV download.</p></div>
+  <details class="collapse"><summary>For developers</summary><div class="card">
+    <p>Route <code>/payroll/allowances</code>, no route permission; menu gate <code>tenant</code>. Table needs <code>read allowance</code>; buttons use <code>create</code>, <code>update</code>, <code>delete allowance</code>. State: <code>allowance</code> slice and <code>allowanceSaga</code>.</p>
+    <p>Files: <code>tenants/modules/payroll/allowances/</code> (<code>AllowanceList</code>, <code>AllowanceTable</code>, <code>AllowanceForm</code>, <code>ScopeSelector</code>, <code>allowancePayload.ts</code>, <code>taxPolicy.ts</code>). <code>AllowanceHeader</code> (with CSV) and <code>AppliedTargetSelector</code> are not rendered by the page.</p>
+    <div class="tbl-wrap"><table>
+      <thead><tr><th>Method</th><th>Path</th><th>Purpose</th></tr></thead>
+      <tbody>
+        <tr><td>GET</td><td><code>/allowances</code> (page, filter[name], filter[assign_schedule], include)</td><td>List</td></tr>
+        <tr><td>POST / PUT / DELETE</td><td><code>/allowances</code>, <code>/allowances/{id}</code></td><td>Create, update, delete (bulk = one call per item)</td></tr>
+        <tr><td>GET</td><td>branches, departments, positions, employees</td><td>Target options</td></tr>
+        <tr><td>GET / POST</td><td>preset endpoints for <code>allowance</code></td><td>Preview, apply, dismiss presets</td></tr>
+      </tbody>
+    </table></div>
+  </div></details>
+</section>
+
+<section id="payroll-si-salary">
+  <div class="crumb">Payroll &rsaquo; SI Salary</div>
+  <h2>SI Salary</h2>
+  <p class="lede">Defines the part of salary that social insurance is calculated on, and shows the insurance contribution rates. SI means social insurance.</p>
+  <div class="meta"><span class="chip">Address: <code>/payroll/insurances</code></span><span class="chip">Used by: company administrator only</span></div>
+  <h3>What you can do</h3>
+  <ul>
+    <li>Add, edit and delete <strong>SI salary bases</strong>. Each employee is assigned one of them.</li>
+    <li>Turn the optional <strong>Labor Union contribution</strong> on or off.</li>
+    <li>View the legal contribution rates, and edit the non-legal (Labor Union) entry.</li>
+  </ul>
+  <h3>What you see on screen</h3>
+  <div class="tbl-wrap"><table>
+    <thead><tr><th>Item</th><th>Meaning</th></tr></thead>
+    <tbody>
+      <tr><td>SI salary bases: Name, Base type, Amount / Percent</td><td>A fixed amount in VND, or a percentage of basic pay.</td></tr>
+      <tr><td>Labor Union contribution switch</td><td>Optional extra contribution (employee 1%, employer 2%).</td></tr>
+      <tr><td>Rates table: Type</td><td>"Statutory" (set by law, locked) or "Labor Union".</td></tr>
+      <tr><td>Employee rate / Employer rate</td><td>Share paid by the employee and by the company.</td></tr>
+    </tbody>
+  </table></div>
+  <h3>How it works</h3>
+  <ol>
+    <li>Press <strong>Add Base</strong>.</li>
+    <li>Enter a name, choose "Fixed amount" or "% of basic pay", and enter the value.</li>
+    <li>Assign the base to each employee on the employee's Payroll tab. Without one, the default base is used, then 100% of basic pay.</li>
+  </ol>
+  <h3>Rules to know</h3>
+  <ul>
+    <li>Base name, type and value are required. Percentage is 0 to 100.</li>
+    <li>Statutory rates cannot be changed.</li>
+    <li>If the legal rates are not set up, a warning asks you to contact support before calculating payroll.</li>
+    <li>Rate entry name: 1 to 30 characters, no special characters. Description: at most 2,000 characters, no special characters.</li>
+  </ul>
+  <h3>Things to check when testing</h3>
+  <ul>
+    <li>Add two bases one after the other: the panel must close each time.</li>
+    <li>Add a duplicate name: the server error must show inside the panel.</li>
+    <li>Type amounts as 5.000.000 and 5,000,000; both should be read correctly.</li>
+    <li>Toggle Labor Union on and off and check the rates table.</li>
+    <li>Edit the Labor Union entry and save without changing the name. Its default name contains brackets, which the name check rejects (not confirmed on a live server).</li>
+  </ul>
+  <div class="callout assume"><span class="dot">&#9888;</span><p><strong>Known limits:</strong> The menu item is visible to all company users, but anyone who is not a company administrator sees an empty page with no message. The Labor Union switch is recognised by the entry's name, so renaming it may show the switch as off.</p></div>
+  <details class="collapse"><summary>For developers</summary><div class="card">
+    <p>Route <code>/payroll/insurances</code>, no route permission; menu gate <code>tenant</code>; page returns <code>null</code> unless <code>user.canAccessTenantAdmin</code>. State: <code>insurance</code> and <code>siSalaryBase</code> slices and sagas.</p>
+    <p>Files: <code>tenants/modules/payroll/insurances/</code> (<code>InsuranceList</code>, <code>SiSalaryBaseSection</code>, <code>InsuranceTable</code>, <code>SaveInsurance</code>, <code>InsuranceForm</code>). Header, filter, detail view, conflict modal and <code>insuranceValidationService</code> are present but not rendered.</p>
+    <div class="tbl-wrap"><table>
+      <thead><tr><th>Method</th><th>Path</th><th>Purpose</th></tr></thead>
+      <tbody>
+        <tr><td>GET / POST / PUT / DELETE</td><td><code>/si-salary-bases</code></td><td>SI salary bases</td></tr>
+        <tr><td>GET / PUT</td><td><code>/insurances</code>, <code>/insurances/{id}</code></td><td>List and edit rates</td></tr>
+        <tr><td>POST / DELETE</td><td><code>/insurances/labor-union/enable</code>, <code>/insurances/labor-union</code></td><td>Switch Labor Union on / off</td></tr>
+      </tbody>
+    </table></div>
+  </div></details>
+</section>
+
+<section id="payroll-calculation">
+  <div class="crumb">Payroll &rsaquo; Payroll calculation</div>
+  <h2>Payroll calculation</h2>
+  <p class="lede">Create a month's payroll, review and adjust each employee's amounts, and move the payroll through approval.</p>
+  <div class="meta"><span class="chip">Address: <code>/payroll/periods</code></span><span class="chip">Used by: admin / HR with payroll permission</span></div>
+  <h3>What you can do</h3>
+  <ul>
+    <li>Create a payroll period for a chosen year and month.</li>
+    <li>Pick a period and see every employee's figures.</li>
+    <li>Change Bonus, Paid-leave refund and PIT return (tax returned) for an employee.</li>
+    <li>Open an employee to edit base salary, then recalculate.</li>
+    <li>Recalculate one employee by typing the employee ID.</li>
+    <li>Download a CSV file, change the status and publish payslips.</li>
+  </ul>
+  <h3>Before the first run</h3>
+  <p>When there is no period yet, the page shows a checklist: employee records, payroll settings, allowances, SI salary, holidays, work shifts, attendance records and leave requests. Links appear only for pages you may open.</p>
+  <h3>What you see on screen</h3>
+  <div class="tbl-wrap"><table>
+    <thead><tr><th>Item</th><th>Meaning</th></tr></thead>
+    <tbody>
+      <tr><td>Period list / Refresh</td><td>Choose a month, or reload it.</td></tr>
+      <tr><td>Year, Month, Create period</td><td>Start a new month.</td></tr>
+      <tr><td>Table columns</td><td>Attendance, salary, overtime, allowances, income, deductions, paid leave, insurance, tax and net income.</td></tr>
+      <tr><td>"Recalculation needed" tag</td><td>Something changed after the last calculation, so the amounts are old.</td></tr>
+      <tr><td>Employee detail</td><td>Base salary, adjustments and all figures grouped by topic.</td></tr>
+      <tr><td>Payslip delivery block</td><td>Status buttons, recipients and delivery history (see <strong>Payslip delivery</strong>).</td></tr>
+    </tbody>
+  </table></div>
+  <h3>How it works</h3>
+  <ol>
+    <li>Enter year and month, press <strong>Create period</strong>.</li>
+    <li>Check the start, end and pay dates shown in the window. If the period has an unusual length, tick the confirmation box.</li>
+    <li>Press <strong>Create period and calculate payroll</strong>. A draft is saved; nothing is sent to employees.</li>
+    <li>Review each employee, adjust, and recalculate if needed.</li>
+    <li>Move the status forward.</li>
+  </ol>
+  <h3>Statuses</h3>
+  <div class="tbl-wrap"><table>
+    <thead><tr><th>Status</th><th>Can move to</th><th>Amounts editable?</th></tr></thead>
+    <tbody>
+      <tr><td><span class="badge gray">Draft</span></td><td>Awaiting confirmation</td><td>Yes</td></tr>
+      <tr><td><span class="badge blue">Awaiting confirmation</span></td><td>Declined or Awaiting payment</td><td>No</td></tr>
+      <tr><td><span class="badge red">Declined</span></td><td>Draft</td><td>Yes</td></tr>
+      <tr><td><span class="badge amber">Awaiting payment</span></td><td>Paid</td><td>No</td></tr>
+      <tr><td><span class="badge green">Paid</span></td><td>Nothing (final)</td><td>No</td></tr>
+    </tbody>
+  </table></div>
+  <h3>Rules to know</h3>
+  <ul>
+    <li>Year 2000 to 2100, month 1 to 12. A month can only be created once, and periods cannot overlap.</li>
+    <li>All employees with a recorded start date are included, even if they were not employed in that month.</li>
+    <li>If the settings change while the confirmation window is open, nothing is created and you must confirm the new dates.</li>
+    <li>If an allowance has an unsupported tax setting, nothing is calculated and the affected employees are listed.</li>
+    <li>If a creation result is unknown (network or server error), the same month is locked until Refresh confirms it.</li>
+    <li>Base salary cannot be empty or negative. Saving it changes this and future payrolls.</li>
+    <li>Users without write permission see the page as read-only.</li>
+  </ul>
+  <h3>Things to check when testing</h3>
+  <ul>
+    <li>Create the same month twice, and create from two browser tabs.</li>
+    <li>Cut the network while creating, then use Refresh.</li>
+    <li>Change attendance or leave after calculating: the "Recalculation needed" warning should appear.</li>
+    <li>Walk through every status and confirm editing is locked outside Draft and Declined.</li>
+    <li>Leave an adjustment box without changing it: it still sends a save and shows "adjustment saved".</li>
+    <li>Open the CSV in Excel, including a name that starts with "=".</li>
+  </ul>
+  <div class="callout assume"><span class="dot">&#9888;</span><p><strong>Known limits:</strong> The menu and page are open to all signed-in company users; the server decides what data they get. An editable spreadsheet-style grid exists in the code but is not used by this page.</p></div>
+  <details class="collapse"><summary>For developers</summary><div class="card">
+    <p>Route <code>/payroll/periods</code> (<code>?periodId=&amp;employeeId=</code>), no route permission. Write access: role <code>Admin</code>, <code>admin</code>, <code>super_admin</code>, or <code>update payroll period</code> / <code>update payroll</code>.</p>
+    <p>Files: <code>payroll/periods/index.tsx</code>, <code>PeriodPreview.tsx</code>, <code>components/PayrollItemDetail</code>, <code>PayrollPreparation.tsx</code>, <code>hooks/useCreatePayrollPeriod.ts</code>, <code>shared/usePayrollPeriods.ts</code>, <code>shared/payrollCreation.ts</code> (pending-month locks in browser storage), <code>publications/AdminPublications.tsx</code>. Unused: <code>PayrollGrid</code>, <code>PeriodList</code>.</p>
+    <div class="tbl-wrap"><table>
+      <thead><tr><th>Method</th><th>Path</th><th>Purpose</th></tr></thead>
+      <tbody>
+        <tr><td>GET</td><td><code>/payroll-periods</code>, <code>/payroll-periods/{id}?include=items</code></td><td>List and detail</td></tr>
+        <tr><td>GET</td><td><code>/payroll-periods/preview</code></td><td>Dates before creating (returns a token)</td></tr>
+        <tr><td>POST</td><td><code>/payroll-periods</code></td><td>Create with <code>preview_token</code></td></tr>
+        <tr><td>POST</td><td><code>/payroll-periods/{id}/recalc</code></td><td>Recalculate employees</td></tr>
+        <tr><td>PATCH</td><td><code>/payroll-items/{id}</code></td><td>Save adjustment</td></tr>
+        <tr><td>PATCH</td><td><code>/payroll-items/{id}/basic-pay</code></td><td>Save base salary (falls back to <code>PUT /employees/{id}</code> plus recalc if the route is missing)</td></tr>
+        <tr><td>PATCH</td><td><code>/payroll-periods/{id}/status</code></td><td>Change status</td></tr>
+      </tbody>
+    </table></div>
+  </div></details>
+</section>
+
+<section id="payroll-delivery">
+  <div class="crumb">Payroll &rsaquo; Payslip delivery</div>
+  <h2>Payslip delivery</h2>
+  <p class="lede">Send payslips to employees and check who received, viewed and confirmed them.</p>
+  <div class="meta"><span class="chip">Address: <code>/payroll/delivery</code></span><span class="chip">Used by: users with the payroll read permission</span></div>
+  <h3>What you can do</h3>
+  <ul>
+    <li>Pick a payroll period and see each employee's net pay.</li>
+    <li>Change the period status.</li>
+    <li>Recalculate selected employees (Draft or Declined only).</li>
+    <li>Publish payslips by email or to the employee inbox only, or send again.</li>
+    <li>Follow the delivery history, or jump to Payroll calculation.</li>
+  </ul>
+  <h3>What you see on screen</h3>
+  <div class="tbl-wrap"><table>
+    <thead><tr><th>Item</th><th>Meaning</th></tr></thead>
+    <tbody>
+      <tr><td>Payslip recipients</td><td>Employees to act on. Several can be chosen.</td></tr>
+      <tr><td>Delivery channel</td><td>Email (sends a sign-in link) or Employee inbox only.</td></tr>
+      <tr><td>Publish / check previous result</td><td>Publishes, or safely re-checks the last attempt without sending again.</td></tr>
+      <tr><td>Explicit resend</td><td>Sends a new notification; may create a duplicate email.</td></tr>
+      <tr><td>Version</td><td>Each published copy of a payslip has a version number.</td></tr>
+      <tr><td>Delivery</td><td>Sending, Pending, Sent to mail transport, Delivered, Failed, Skipped, Unknown or Revoked.</td></tr>
+      <tr><td>Viewed at / Acknowledged at / by</td><td>When the employee opened and confirmed it.</td></tr>
+    </tbody>
+  </table></div>
+  <h3>How it works</h3>
+  <ol>
+    <li>Move the period from Draft to <strong>Awaiting confirmation</strong>.</li>
+    <li>Select recipients and channel.</li>
+    <li>Press Publish and confirm.</li>
+    <li>Check the history. "Sent" means the mail system accepted it, not that it reached the inbox.</li>
+  </ol>
+  <h3>Rules to know</h3>
+  <ul>
+    <li>Publishing works only in Awaiting confirmation, Awaiting payment or Paid.</li>
+    <li>At least one recipient must be selected.</li>
+    <li>If amounts are out of date, the server refuses and the screen names the employees and says what to do.</li>
+    <li>A published payslip does not change when payroll changes later.</li>
+  </ul>
+  <h3>Things to check when testing</h3>
+  <ul>
+    <li>Publish twice without "Explicit resend": no second email should be sent.</li>
+    <li>Use Explicit resend and confirm a second email arrives.</li>
+    <li>Try publishing while the period is Draft: the publish buttons are hidden.</li>
+    <li>Sign in as a read-only user: action buttons are hidden.</li>
+    <li>Check both channels and the history status after each.</li>
+  </ul>
+  <div class="callout assume"><span class="dot">&#9888;</span><p><strong>Note:</strong> The menu item appears only with the permission "read payroll", while the page address also accepts "read payroll period". A user with only the second one can open the page by address but will not see it in the menu.</p></div>
+  <details class="collapse"><summary>For developers</summary><div class="card">
+    <p>Route <code>/payroll/delivery?periodId=</code>. Route permission: <code>read payroll period</code> or <code>read payroll</code>; menu: <code>read payroll</code>. Write: admin roles or <code>update payroll period</code> / <code>update payroll</code>.</p>
+    <p>Files: <code>payroll/publications/PayrollDeliveryPage.tsx</code>, <code>AdminPublications.tsx</code>, <code>api.ts</code>, <code>publicationOperation.ts</code> (stores a request key so a repeat does not send twice), <code>payroll/payrollAccess.ts</code>.</p>
+    <div class="tbl-wrap"><table>
+      <thead><tr><th>Method</th><th>Path</th><th>Purpose</th></tr></thead>
+      <tbody>
+        <tr><td>GET</td><td><code>/payroll-periods/{id}/payslip-publications</code></td><td>History</td></tr>
+        <tr><td>POST</td><td><code>/payroll-periods/{id}/payslip-publications</code></td><td>Publish (<code>employee_ids</code>, <code>channel</code>, <code>request_key</code>)</td></tr>
+        <tr><td>PATCH</td><td><code>/payroll-periods/{id}/status</code></td><td>Change status</td></tr>
+        <tr><td>POST</td><td><code>/payroll-periods/{id}/recalc</code></td><td>Recalculate</td></tr>
+      </tbody>
+    </table></div>
+  </div></details>
+</section>
+
+<section id="labor-contract">
+<div class="crumb">Labor Contract</div>
+<h2>Labor Contract</h2>
+<p class="lede">Prepare contract templates, create contracts for employees, and collect the signatures of the employee and the director.</p>
+<div class="meta"><span class="chip">Address: <code>/contract/contract-list</code></span><span class="chip">Used by: Company admins and HR</span></div>
+<h3>What you can do</h3>
+<ul><li>Switch between three tabs: <strong>Template</strong>, <strong>Issue &amp; Sign</strong> and <strong>History</strong>.</li><li><strong>Template:</strong> search, preview, edit, create and delete contract templates, or start a contract from one.</li><li><strong>Issue &amp; Sign:</strong> create a contract, save it as a draft, sign it, decline it, or email a signing link.</li><li>Open the PDF of a contract when one exists.</li></ul>
+<h3>What you see on screen</h3>
+<div class="tbl-wrap"><table><tr><th>Item</th><th>Meaning</th></tr><tr><td>Template tab</td><td>Columns: name, Updated, and buttons Preview, Edit, Create contract, Delete.</td></tr><tr><td>Built-in templates</td><td>Probation, Fixed-term, Indefinite-term, Part-time, and Contract appendix (salary). They are always listed. An untouched one cannot be deleted.</td></tr><tr><td>Issue &amp; Sign tab</td><td>A board with one column per status. Each card shows the employee, contract number and status.</td></tr><tr><td>Card buttons</td><td><strong>Open &amp; sign</strong> (waiting for a signature) or <strong>View</strong> (other statuses), plus PDF.</td></tr><tr><td>Signing badges</td><td>Who has been emailed and the result: Sent, Signed, Expired or Voided.</td></tr><tr><td>History tab</td><td>Only the heading "Employment line history" (see Known limit).</td></tr></table></div>
+<h3>How it works</h3>
+<ol><li>On the Issue &amp; Sign tab, press <strong>Create Contract</strong>. A side panel opens.</li><li>Choose the <strong>Employee</strong> and the <strong>Template</strong>. Salary, branch, department, position and allowances fill in from the employee record. The template of their last contract is preselected.</li><li>Check the dates, then press <strong>Preview</strong>.</li><li>In the preview press <strong>Save draft</strong> or <strong>Issue contract</strong>.</li><li>After issuing, a window opens so the employee can sign right away (type or draw).</li><li>The contract then waits for the director signature, and becomes <strong>Completed</strong>.</li><li>Instead of signing on this screen, press <strong>Send for signature</strong> to email a private link. You can add CC addresses, and later Resend or Void it.</li></ol>
+<h3>Rules to know</h3>
+<ul><li>Statuses: Draft, Waiting employee signature, Waiting director signature, Completed, Rejected, Expired.</li><li>Employee and Template are required. Start date defaults to today and end date to one year later (the end date is reset when you change the start date).</li><li>Salary must be a whole number, 0 or more.</li><li>Signing: <strong>Type</strong> (4 handwriting styles, name prefilled) or <strong>Draw</strong>. An empty name or empty drawing is not sent.</li><li><strong>Decline</strong> asks for an optional reason. It is available inside the app only.</li><li>Signer email is required and must look like an email. It is prefilled with the employee email, or the company representative email for the director.</li><li><strong>Void</strong> works only while a request is still "Sent". It stops the link at once.</li><li>New template: a title is required and the body cannot be empty. Template types: Employment (standard), Employment with probation, Probation (separate), Addendum. Type and contract type cannot be changed when editing.</li><li>Templates use data keys such as {{employee_name}}. Type {{ or use <strong>Data keys</strong> to insert one. Unknown keys only show a warning; saving still works.</li><li>Contract number format uses {seq}/{year}/{type} by default. If the server could not fill it, the card shows "Number pending re-issue".</li><li>Editing a built-in template makes a new "(copy)" instead of changing the original.</li><li>If the template or terms changed on the server while you were previewing, you are asked to review and confirm again.</li></ul>
+<h3>Things to check when testing</h3>
+<ul><li>Create without choosing an employee or template: the form must block you.</li><li>Save draft when the network drops: a warning says the result is unknown, and both Save draft and Issue stay disabled in that browser tab.</li><li>After signing, the card moves to the next column and the signing window closes.</li><li>Void a request, then check the card: only Resend and a disabled Void are shown, not "Send for signature".</li><li>Open the page from an employee profile: it lands on Issue &amp; Sign filtered to that employee, with "No contracts have been issued for this employee." when empty.</li><li>A user refused by the server sees "You do not have access to contracts".</li><li>The board loads 10 contracts at a time and has no pager: check what happens with more than 10.</li></ul>
+<div class="callout assume"><span class="dot">&#9888;</span><p><strong>Known limit:</strong> The History tab is not connected to any contract, so no timeline appears and the <strong>+ Renewal</strong> and <strong>+ Addendum</strong> buttons cannot be reached from this screen.</p></div>
+<div class="callout assume"><span class="dot">&#9888;</span><p><strong>Known limit:</strong> A saved draft can only be viewed. There is no button to edit it, issue it or delete it.</p></div>
+<div class="callout assume"><span class="dot">&#9888;</span><p><strong>Known limit:</strong> The menu item is shown to every company user, and the page is guarded by the <em>allowance</em> permission as a temporary workaround instead of the contract permission.</p></div>
+<div class="callout assume"><span class="dot">&#9888;</span><p><strong>Known limit:</strong> The Contract type list in the create panel and several labels there are fixed text and are not translated.</p></div>
+<details class="collapse"><summary>For developers</summary><div class="card">
+<p><strong>Route:</strong> <code>/contract/contract-list</code>, <code>/contract/contract-list/:id</code> (query <code>tab</code> = template|issue|history, <code>employee_id</code>)</p><p><strong>Main files:</strong> <code>src/tenants/modules/application/LaborContract/index.tsx</code>, <code>CreateContract/</code>, <code>components/StatusPipeline/</code>, <code>ContractTemplate/</code>, <code>ContractHistory/</code>, <code>redux/</code>, <code>presets/</code></p><div class="tbl-wrap"><table><tr><th>Method</th><th>Path</th><th>Purpose</th></tr><tr><td>GET</td><td><code>/contracts</code></td><td>List (include=employee, page[size]=10)</td></tr><tr><td>GET</td><td><code>/contracts/{id}</code></td><td>Read back after signing</td></tr><tr><td>POST</td><td><code>/contracts</code></td><td>Create or save draft</td></tr><tr><td>PUT</td><td><code>/contracts/{id}</code></td><td>Stamp signature image into content</td></tr><tr><td>POST</td><td><code>/contracts/{id}/sign</code></td><td>Sign (role, signature_base64)</td></tr><tr><td>POST</td><td><code>/contracts/{id}/reject</code></td><td>Decline</td></tr><tr><td>POST</td><td><code>/contracts/{id}/renew</code></td><td>Renew</td></tr><tr><td>POST</td><td><code>/contracts/{id}/addendum</code></td><td>Addendum</td></tr><tr><td>GET</td><td><code>/contracts/{id}/signature-requests</code></td><td>Signing badges</td></tr><tr><td>POST</td><td><code>/contracts/{id}/send-signature</code></td><td>Email link</td></tr><tr><td>POST</td><td><code>/contracts/{id}/signature-requests/{rid}/resend</code></td><td>Resend</td></tr><tr><td>POST</td><td><code>/contracts/{id}/signature-requests/{rid}/void</code></td><td>Void</td></tr><tr><td>GET/POST</td><td><code>/contract-templates</code></td><td>List / create</td></tr><tr><td>PUT/DELETE</td><td><code>/contract-templates/{id}</code></td><td>Update / delete</td></tr></table></div><p><strong>Permission:</strong> route requires <code>read allowance</code>; menu item uses TENANT</p><p><strong>State:</strong> <code>contract</code>, <code>contractTemplate</code>, <code>contractSignature</code> slices with sagas; also employees, allowance, company slices</p><ul><li>Mock data is used only when <code>VITE_CONTRACT_MOCK=true</code>. Several endpoint constants still carry a "backend not ready" comment; live availability not confirmed.</li><li>If the template request fails, the list silently shows only the built-in presets.</li><li>Renewal rules in <code>useCountryRenewalRule</code> cover VN, JP, US; the screen always passes VN.</li><li>The create request sends the current user as both <code>hr_id</code> and <code>director_id</code>.</li><li><code>requestDirectorSignature</code> has a saga but no button calls it.</li></ul>
+</div></details>
+</section>
+
+<section id="contract-sign">
+<div class="crumb">Labor Contract &rsaquo; Signing page (public)</div>
+<h2>Contract signature</h2>
+<p class="lede">The page a person reaches from the emailed link to read and sign a contract. No sign-in is needed.</p>
+<div class="meta"><span class="chip">Address: <code>/contract-sign/:tenantId/:token</code></span><span class="chip">Used by: Employee or director who received the email</span></div>
+<h3>What you can do</h3>
+<ul><li>Read the contract.</li><li>Sign by typing your name or drawing, then press <strong>Save</strong>.</li></ul>
+<h3>What you see on screen</h3>
+<div class="tbl-wrap"><table><tr><th>Item</th><th>Meaning</th></tr><tr><td>Header</td><td>"Contract signature" with a tag: Employee signature or Director signature.</td></tr><tr><td>Details line</td><td>Signer name, company and link expiry.</td></tr><tr><td>Contract text</td><td>Read only.</td></tr><tr><td>Signature box</td><td>Type (4 styles) or Draw, with Clear.</td></tr></table></div>
+<h3>How it works</h3>
+<ol><li>Open the link from the email.</li><li>Read the contract.</li><li>Sign and press Save.</li><li>The page shows "Signature received". You can close it.</li></ol>
+<h3>Rules to know</h3>
+<ul><li>The link is private: anyone holding it can sign as that person, so do not forward it.</li><li>Error screens: <strong>Link not valid</strong>, <strong>Link expired</strong>, <strong>Link voided</strong>, <strong>Already signed</strong>. HR can send a new request.</li><li>There is no Decline button here.</li></ul>
+<h3>Things to check when testing</h3>
+<ul><li>Open an expired, voided, already used and mistyped link; check each title.</li><li>Sign while offline: an error banner appears and you can try again.</li><li>Open in a private window: no sign-in must be asked.</li><li>Check the drawing box on a narrow phone screen; it has a fixed width of 480 pixels.</li></ul>
+<div class="callout assume"><span class="dot">&#9888;</span><p><strong>Known limit:</strong> The expiry date is shown exactly as the server sends it, without formatting.</p></div>
+<div class="callout assume"><span class="dot">&#9888;</span><p><strong>Known limit:</strong> The signer name box starts empty here, so it must be typed.</p></div>
+<details class="collapse"><summary>For developers</summary><div class="card">
+<p><strong>Route:</strong> <code>/contract-sign/:tenantId/:token</code>, registered in <code>src/tenants/modules/pages.tsx</code>, outside login</p><p><strong>Main files:</strong> <code>src/tenants/modules/public/ContractSign/index.tsx</code>, <code>contractSignPublicApi.ts</code>, reuses <code>ContractSignPanel</code></p><div class="tbl-wrap"><table><tr><th>Method</th><th>Path</th><th>Purpose</th></tr><tr><td>GET</td><td><code>/contract-sign/{tenantId}/{token}</code></td><td>Load contract (does not use up the link)</td></tr><tr><td>POST</td><td><code>/contract-sign/{tenantId}/{token}</code></td><td>Submit signature_base64</td></tr></table></div><p><strong>Permission:</strong> none (token in the link)</p><p><strong>State:</strong> local component state only; separate axios client with no auth or tenant headers</p><ul><li>Error type is guessed from HTTP status (410, 409) or words in the server message.</li></ul>
+</div></details>
+</section>
+
+<section id="request-type">
+  <div class="crumb">Request &rsaquo; Request Type</div>
+  <h2>Request Types</h2>
+  <p class="lede">Where HR defines the kinds of requests people can send: leave, attendance (for example late arrival), overtime and other.</p>
+  <div class="meta"><span class="chip">Address: <code>/requests/types</code></span><span class="chip">Used by: HR / company admin</span></div>
+  <h3>What you can do</h3>
+  <ul>
+    <li>Switch between the Leave, Attendance, Overtime and Other tabs. Each tab shows its number of types.</li>
+    <li>Add a request type, edit one, or delete one (a confirmation appears first).</li>
+    <li>Use <strong>Apply presets</strong> to add recommended starter types. You can change them later.</li>
+    <li>From a leave type card, jump to Leave Policy to set who gets the leave and how much.</li>
+  </ul>
+  <h3>What you see on screen</h3>
+  <div class="tbl-wrap"><table><thead><tr><th>Item</th><th>Meaning</th></tr></thead><tbody>
+    <tr><td>Card badges</td><td>Format (leave, time-exceed, other), category, and Active or Inactive.</td></tr>
+    <tr><td>Leave card</td><td>Maximum days (or Unlimited), pay type, and whether it uses up the leave balance.</td></tr>
+    <tr><td>Attendance card</td><td>Unit, grace period, advance notice, limit, approval flow and who is eligible.</td></tr>
+    <tr><td>Overtime card</td><td>Pay rates, monthly and yearly caps, pre-approval and approval flow.</td></tr>
+    <tr><td>Expense, Business trip tabs</td><td>Visible but disabled (not built yet).</td></tr>
+  </tbody></table></div>
+  <h3>How it works</h3>
+  <ol>
+    <li>Click <strong>Add request type</strong>. A side panel opens.</li>
+    <li>Choose the category. The fields below change with it.</li>
+    <li>Fill in the name and settings, then click <strong>Create</strong>.</li>
+  </ol>
+  <h3>Rules to know</h3>
+  <ul>
+    <li><strong>Category</strong> is required when creating.</li>
+    <li><strong>Name</strong> is required, at most 50 characters, no HTML tags, and some symbols are refused.</li>
+    <li><strong>Format</strong> is required for every category except Leave (which is set automatically).</li>
+    <li>Time-exceed format: minimum and maximum hours are 1 to 24, and minimum must be lower than maximum.</li>
+    <li>Leave format chosen under another category: assign amount (1 to 100 days) and expiration term (1 to 100 months) are required.</li>
+    <li>Attendance: grace 0 to 120 minutes, advance notice 0 to 480 minutes.</li>
+    <li>Overtime starts with rates 150% / 200% / 300% and caps of 40 hours a month and 200 a year. Rates cannot be below 100%.</li>
+    <li>Leave: maximum days, pay type (Paid, Unpaid, Social insurance with a 0 to 100 percentage, Work from home), event based, default, consumes balance.</li>
+    <li>Other: you can build your own input fields (text, number, select, date, file) and mark them required.</li>
+    <li>Every category: times per month, scope (All, Branch, Department, Position), approval flow (1-step Manager, or 2-step Manager then HR), payroll impact (Deduct or Warning only), Active switch.</li>
+  </ul>
+  <h3>Things to check when testing</h3>
+  <ul>
+    <li>Save an attendance type with your own grace period, then compare it with what the card shows (see Known limit).</li>
+    <li>Change the scope and confirm the chosen branches, departments or positions are cleared and re-selected.</li>
+    <li>Log in without create permission: the Add buttons should be hidden. Also try the edit and delete icons, which the screen does not hide.</li>
+    <li>Add a custom field of type "select": the form offers no way to enter its choices.</li>
+    <li>Switch off the network: the list should show an error with a retry button, and counts show a dash.</li>
+  </ul>
+  <div class="callout assume"><span class="dot">&#9888;</span><p><strong>Known limit:</strong> The attendance card shows fixed example values (15 minutes grace, 60 minutes notice, 3 per month) and the overtime card shows the standard legal rates and caps, whatever was saved. Some form labels are fixed in English, and known names show a Vietnamese subtitle.</p></div>
+  <details class="collapse"><summary>For developers</summary><div class="card">
+    <p>Routes: <code>/requests/types</code>, <code>/requests/types/:id</code> (opens edit drawer). Legacy <code>WEB_URLS.REQUEST.LEAVE_TYPE</code> routes redirect here.</p>
+    <p>Files: <code>modules/requests/types/RequestTypeList</code>, <code>types/components/{RequestTypeCard,SaveRequestType}</code>, <code>types/constants/requestTypeConstants.ts</code> (<code>VN_LAW_LIMITS</code>), <code>redux/sagas/requestTypeSaga.ts</code>.</p>
+    <div class="tbl-wrap"><table><thead><tr><th>Method</th><th>Path</th><th>Purpose</th></tr></thead><tbody>
+      <tr><td>GET</td><td><code>/request-types?sort=-id</code></td><td>List (page size 10000)</td></tr>
+      <tr><td>GET</td><td><code>/request-types/{id}?include=requestPolicies</code></td><td>Detail</td></tr>
+      <tr><td>POST / PUT / DELETE</td><td><code>/request-types[/{id}]</code></td><td>Create, update, delete</td></tr>
+      <tr><td>GET</td><td><code>/request-policies</code></td><td>"Policy" picker</td></tr>
+      <tr><td>GET / POST</td><td><code>/presets/leave[/apply|/dismiss]</code></td><td>Presets</td></tr>
+    </tbody></table></div>
+    <p>Permissions: route accepts <code>read|create|update|delete request type</code>; only Add buttons are gated on <code>create request type</code>. Code notes the extended payload fields are expected from the backend (not confirmed). <code>RequestTypePreview</code> and <code>requests/LeaveTypes</code> are not used by any route.</p>
+  </div></details>
+</section>
+
+<section id="request-leave-policy">
+  <div class="crumb">Request &rsaquo; Leave Policy</div>
+  <h2>Leave Policy</h2>
+  <p class="lede">The company's single set of leave rules: which leave types exist, who gets them, how many days, and what happens to unused days.</p>
+  <div class="meta"><span class="chip">Address: <code>/leave-requests/leave-policy</code></span><span class="chip">Used by: HR / company admin</span></div>
+  <h3>What you can do</h3>
+  <ul>
+    <li>Filter leave types: All, Statutory (required by law) or Optional.</li>
+    <li>Add, edit, view or delete a leave type inside the policy.</li>
+    <li>Apply presets when the Vietnam policy has no statutory leave yet (a warning offers this).</li>
+  </ul>
+  <h3>What you see on screen</h3>
+  <div class="tbl-wrap"><table><thead><tr><th>Item</th><th>Meaning</th></tr></thead><tbody>
+    <tr><td>Header</td><td>Policy name and country (Vietnam by default).</td></tr>
+    <tr><td>Leave type card</td><td>Name, category, grant timing, who it applies to (if not the whole company), number of eligible people.</td></tr>
+    <tr><td>Generate work rules</td><td>Disabled. Not available yet.</td></tr>
+  </tbody></table></div>
+  <h3>How it works: adding a leave type</h3>
+  <ol>
+    <li>Click <strong>Add leave type</strong> and pick the leave type.</li>
+    <li>For optional leave, add who it applies to (company, branch, department, position or employee, optionally by employment type).</li>
+    <li>Set the grant: apply date, when it is granted (Contract date or Join date), amount, proration (Full, Monthly, Daily), and an optional seniority rule.</li>
+    <li>Choose what happens to unused days: Buy back, Carry over, or Forfeit.</li>
+    <li>Set expiry months, maximum days and salary percent, then Save. The app re-reads the policy to confirm the save.</li>
+  </ol>
+  <h3>Rules to know</h3>
+  <ul>
+    <li>Only one statutory leave type per company. It cannot be deleted.</li>
+    <li>Optional leave needs at least one application scope.</li>
+    <li>Apply date must be today or later (company time zone). An unchanged saved date is accepted.</li>
+    <li>Amount is required, minimum 0.5, in steps of 0.5.</li>
+    <li>Carry over: All or Capped. Capped needs a maximum number of days and what to do with the extra (buy back or forfeit).</li>
+    <li>Buy back rate is required (0 to 100%) whenever buy back applies.</li>
+    <li>Seniority rule, three styles: add days per year of service, a fixed number once reached, or "every N years add X days".</li>
+    <li>If the save result is uncertain, Save is locked until you press <strong>Check save result</strong>.</li>
+    <li>Deleting an optional leave type keeps grant history and recalculates balances.</li>
+  </ul>
+  <h3>Things to check when testing</h3>
+  <ul>
+    <li>Add statutory leave and keep the preselected "Forfeit" (greyed out): check what gets saved.</li>
+    <li>Try to add a second statutory type from the Statutory tab (button disabled) and from the All tab.</li>
+    <li>Edit an old record and change only the description: grant timing and seniority should stay the same.</li>
+    <li>Cut the network while saving and use "Check save result".</li>
+    <li>Log in with read-only permission: see whether Add, Edit and Delete are still shown (the screen only checks read).</li>
+  </ul>
+  <div class="callout assume"><span class="dot">&#9888;</span><p><strong>Known limit:</strong> The proration question is labelled "Full" (wrong label). Pay type cannot be chosen here (new items are saved as Paid). The success message for saving has no English text. An impact preview window exists in the code but is not connected.</p></div>
+
+  <h3>Leave policy detail page</h3>
+  <ul>
+    <li>Opens when you click a leave type card. Read only.</li>
+    <li>Shows general information, who it applies to (first 3 names, then "+N"), and the leave type settings: apply date, grant timing, amount, proration, expiry, salary percent, unused handling, description and seniority rule.</li>
+  </ul>
+  <h3>Older "Create / Edit Leave Policy" page</h3>
+  <ul>
+    <li>A long one-page form (title, effective month, applied target, employment, leave types, overtime-style settings).</li>
+    <li>Title: 4 to 30 characters, letters and spaces only. Title, effective month, target and target list are required.</li>
+    <li>When editing, only newly added leave types are sent; the title and scope are not changed.</li>
+  </ul>
+  <div class="callout assume"><span class="dot">&#9888;</span><p><strong>Known limit:</strong> No screen in the app links to this older form any more. It can only be opened by typing its address.</p></div>
+  <details class="collapse"><summary>For developers</summary><div class="card">
+    <p>Routes: <code>/leave-requests/leave-policy</code>, <code>/leave-requests/leave-policy/:id[?detail_id=]</code> (no route permission; component checks read), <code>/leave-requests/leave-policy/save[/:id]</code> (legacy).</p>
+    <p>Files: <code>modules/requests/LeavePolicySingleton</code>, <code>LeavePolicyDetail</code>, <code>LeavePolicy/SaveLeavePolicy</code>, <code>redux/sagas/leavePolicySaga.ts</code>, <code>hooks/useLeavePolicy.ts</code>. <code>LeavePolicy/index.tsx</code> (old list) is not routed; <code>ImpactPreviewModal</code> is not imported.</p>
+    <div class="tbl-wrap"><table><thead><tr><th>Method</th><th>Path</th><th>Purpose</th></tr></thead><tbody>
+      <tr><td>GET</td><td><code>/policies?include=leaveTypes,policyDetails,scopes</code></td><td>The company policy (first item)</td></tr>
+      <tr><td>POST</td><td><code>/policies/leave-types</code>, <code>/policies/{id}/leave-types</code></td><td>Save a leave type (first / later)</td></tr>
+      <tr><td>DELETE</td><td><code>/policies/{id}/leave-types/{detailId}</code></td><td>Remove a leave type</td></tr>
+      <tr><td>GET</td><td><code>/policies/{id}?include=leaveTypes,policyDetails,scopes</code></td><td>Detail</td></tr>
+      <tr><td>POST / PUT</td><td><code>/policies[/{id}]</code></td><td>Legacy create / update</td></tr>
+      <tr><td>GET</td><td><code>/request-types</code>, <code>/presets/leave-policy</code></td><td>Leave type options, presets</td></tr>
+    </tbody></table></div>
+    <p>Permissions: <code>read leave policy</code> (route); save route also accepts create, update, delete. Save is <code>takeLeading</code>; timeouts, 408, 409 and 5xx are treated as "outcome unknown" and re-read. Seniority is serialised in <code>utils/seniority.ts</code>.</p>
+  </div></details>
+</section>
+
+<section id="request-approval">
+  <div class="crumb">Request &rsaquo; Request Approval</div>
+  <h2>Request Approval</h2>
+  <p class="lede">Managers and HR review the requests sent by staff and accept or reject them.</p>
+  <div class="meta"><span class="chip">Address: <code>/requests/list</code></span><span class="chip">Used by: approvers, HR</span></div>
+  <h3>What you can do</h3>
+  <ul>
+    <li>Filter by type tab: All, Leave, Attendance, Overtime, Other.</li>
+    <li>Filter by status: All, Wait review, Approved, Rejected, Cancelled (with counts).</li>
+    <li>Search by name, leave type and date range.</li>
+    <li>View a request, or Accept / Reject one that is waiting.</li>
+  </ul>
+  <h3>What you see on screen</h3>
+  <div class="tbl-wrap"><table><thead><tr><th>Column</th><th>Meaning</th></tr></thead><tbody>
+    <tr><td>Name</td><td>Who asked.</td></tr>
+    <tr><td>Type</td><td>Request type.</td></tr>
+    <tr><td>Date / Duration</td><td>Day or date range; length in days, or hours for attendance and overtime.</td></tr>
+    <tr><td>Content</td><td>Reason given.</td></tr>
+    <tr><td>Status</td><td><span class="badge blue">Wait review</span> <span class="badge green">Approved</span> <span class="badge red">Rejected</span> <span class="badge red">Cancelled</span></td></tr>
+    <tr><td>Action</td><td>View; Accept and Reject only while waiting.</td></tr>
+  </tbody></table></div>
+  <h3>How it works</h3>
+  <ol>
+    <li>The list opens on <strong>Wait review</strong>.</li>
+    <li><strong>Accept</strong> approves at once, without a confirmation.</li>
+    <li><strong>Reject</strong> opens a side panel where a comment is required.</li>
+    <li>The list and the request refresh, and a message confirms the result.</li>
+  </ol>
+  <h3>Request detail page</h3>
+  <ul>
+    <li>Shows name, type, date, duration, reason and status. Once decided, also who approved and their comment.</li>
+    <li>Accept and Reject appear only while the request is waiting.</li>
+    <li>"Back to Request List" returns to the previous page.</li>
+  </ul>
+  <h3>My Request and creating a request</h3>
+  <p>A separate page, <code>/requests/my-requests</code>, is not in the menu. It lists your own requests and has a create panel (leave only).</p>
+  <ul>
+    <li>Choose a leave type, then the unit: full day, multiple days, or hourly.</li>
+    <li>No past dates. For multiple days the end date must be after the start date, and each end needs "First half" or "Last half".</li>
+    <li>A reason is required (up to 2000 characters). Only letters, numbers, spaces and <code>. , @</code> are accepted.</li>
+    <li>Editing an existing request does nothing yet.</li>
+  </ul>
+  <h3>Rules to know</h3>
+  <ul>
+    <li>Rejection comment: required, at most 200 characters.</li>
+    <li>Viewing needs "read request"; Accept and Reject need "update request"; creating needs "create request".</li>
+    <li>A link can preselect the status, for example <code>?status=approve</code>.</li>
+    <li>The 1-step or 2-step approval setting of a request type has no separate steps on these screens.</li>
+  </ul>
+  <h3>Things to check when testing</h3>
+  <ul>
+    <li>Double-click Accept, or accept the same request in two browser tabs.</li>
+    <li>Open an overtime request: the detail page says "days" where the list says "hours".</li>
+    <li>Open your own request from My Request: Accept and Reject still show if you have update permission.</li>
+    <li>Compare the status counts with the rows while a type tab is selected.</li>
+    <li>Create a request and check which approver receives it (see Known limit).</li>
+  </ul>
+  <div class="callout assume"><span class="dot">&#9888;</span><p><strong>Known limit:</strong> The create panel always sends the same fixed approver and "medium" priority. Several of its labels (unit, date, reason and others) have no English text, so internal key names are likely shown.</p></div>
+  <details class="collapse"><summary>For developers</summary><div class="card">
+    <p>Routes: <code>/requests/list</code>, <code>/requests/:id</code> (<code>?source=my</code> hides actions, but the My Request view button does not add it), <code>/requests/my-requests</code>.</p>
+    <p>Files: <code>modules/requests/{index.tsx,RequestList,RequestDetail,components/RejectRequestDrawer,components/FilterForm}</code>, <code>my/</code>, <code>redux/sagas/requestSaga.ts</code>. <code>RequestDetailDashboard</code> is the popup used by the dashboard version of the list (its title is fixed to "Leave request detail" and its Reject sends an empty comment).</p>
+    <div class="tbl-wrap"><table><thead><tr><th>Method</th><th>Path</th><th>Purpose</th></tr></thead><tbody>
+      <tr><td>GET</td><td><code>/requests?sort=-id&amp;include=user,requestType,approvals,leaveType</code></td><td>List</td></tr>
+      <tr><td>GET</td><td><code>/requests/{id}</code></td><td>Detail</td></tr>
+      <tr><td>PUT</td><td><code>/requests/{id}/change-status</code></td><td>action <code>approve|reject</code>, status <code>completed</code>, comment</td></tr>
+      <tr><td>GET</td><td><code>/request-summary-status</code></td><td>Status counts</td></tr>
+      <tr><td>GET</td><td><code>user/my-requests</code>, <code>/user/my-leave-types</code></td><td>My list, my leave types</td></tr>
+      <tr><td>POST</td><td><code>/requests</code></td><td>Create (<code>approver_id: 1</code> hardcoded)</td></tr>
+      <tr><td>GET</td><td>employee detail</td><td>Approver name</td></tr>
+    </tbody></table></div>
+    <p>Permissions: <code>read|create|update|delete request</code>. State: <code>requestSlice</code>. Missing keys in <code>en_US.json</code> include <code>myRequest.fullday|multiday|hourly|leaveUnit|leaveDate|reason|enterReason|startShift|endShift</code>.</p>
+  </div></details>
+</section>
+
+<section id="request-leave-balance">
+  <div class="crumb">Request &rsaquo; Leave Balance</div>
+  <h2>Leave Balance</h2>
+  <p class="lede">A table of every employee's leave days for each leave type: granted, used, expired and left.</p>
+  <div class="meta"><span class="chip">Address: <code>/leave-requests/leave-balance</code></span><span class="chip">Used by: HR, managers</span></div>
+  <h3>What you can do</h3>
+  <ul>
+    <li>Switch between <strong>Compact</strong> (a small meter per leave type) and <strong>Detailed</strong> (four numbers per type). Your choice is remembered.</li>
+    <li>Filter by name, employment type, department, position and branch.</li>
+    <li>Export to a CSV file.</li>
+    <li>Click a name (or a compact cell) to open that employee's leave tab.</li>
+    <li>Expand a row to see the history of grants behind the numbers.</li>
+  </ul>
+  <h3>What you see on screen</h3>
+  <div class="tbl-wrap"><table><thead><tr><th>Item</th><th>Meaning</th></tr></thead><tbody>
+    <tr><td>Summary cards</td><td>Total, Used, Remaining and Expired, added up over the current page only.</td></tr>
+    <tr><td>Total</td><td>Days granted.</td></tr>
+    <tr><td>Used</td><td>Days taken.</td></tr>
+    <tr><td>Expired</td><td>Days lost because they were not used in time.</td></tr>
+    <tr><td>Unused / Remaining</td><td>Days still available.</td></tr>
+  </tbody></table></div>
+  <h3>Rules to know</h3>
+  <ul>
+    <li>10 employees per page by default. The footer changes page and page size.</li>
+    <li>Leave type columns come from the company's leave type list.</li>
+    <li>The page is view only: balances cannot be edited here.</li>
+    <li>Export uses the current filters, up to 1000 employees. The file name includes today's date.</li>
+    <li>If there is no data: "No leave balances found".</li>
+  </ul>
+  <h3>Things to check when testing</h3>
+  <ul>
+    <li>A missing balance shows 0 in Detailed view but blank in the CSV.</li>
+    <li>Go to page 2: the summary cards change, because they are page totals.</li>
+    <li>Export with filters on, and with a name containing a comma or Vietnamese characters.</li>
+    <li>Compare one employee's numbers here with their profile leave tab and their own portal.</li>
+  </ul>
+  <details class="collapse"><summary>For developers</summary><div class="card">
+    <p>Route: <code>/leave-requests/leave-balance</code>. Files: <code>modules/requests/LeaveBalance</code>, <code>redux/sagas/leaveBalanceSaga.ts</code>, <code>hooks/useLeaveBalance.ts</code>, <code>LeavePolicySingleton/components/BalanceProvenance</code>.</p>
+    <div class="tbl-wrap"><table><thead><tr><th>Method</th><th>Path</th><th>Purpose</th></tr></thead><tbody>
+      <tr><td>GET</td><td><code>/employees?include=leaveBalances.leaveType,user,position,leaveGrants</code></td><td>Table and export</td></tr>
+      <tr><td>GET</td><td><code>/leave-types</code></td><td>Columns</td></tr>
+      <tr><td>GET</td><td>departments, positions, branches</td><td>Filter lists</td></tr>
+    </tbody></table></div>
+    <p>Permission: <code>read leave balance</code>. View mode stored under <code>leaveBalance.view</code>. CSV is built in the browser.</p>
+  </div></details>
+</section>
+
+<section id="holiday">
+  <div class="crumb">Holiday</div>
+  <h2>Holiday</h2>
+  <p class="lede">The company calendar of holidays and events.</p>
+  <div class="meta"><span class="chip">Address: <code>/holidays</code></span><span class="chip">Used by: people allowed to view holidays</span></div>
+  <h3>What you can do</h3>
+  <ul>
+    <li>Look at entries in a <strong>Calendar</strong> (month or year) or a <strong>List</strong> (20 per page).</li>
+    <li>Create, edit and delete entries.</li>
+    <li>Use <strong>Import public holidays</strong> for Vietnam, Japan or the US, for a chosen year.</li>
+  </ul>
+  <h3>What you see on screen</h3>
+  <div class="tbl-wrap"><table>
+    <thead><tr><th>Item</th><th>Meaning</th></tr></thead>
+    <tbody>
+      <tr><td>Calendar entry</td><td>Click it to see details, Edit or Delete</td></tr>
+      <tr><td>List columns</td><td>Date, Title, Country, Type, Working days (Deduct or Keep), Source (manual or imported)</td></tr>
+      <tr><td>Event form</td><td>Event type, title, country, date or date range, time, description</td></tr>
+    </tbody>
+  </table></div>
+  <h3>Two kinds of entry</h3>
+  <div class="tbl-wrap"><table>
+    <thead><tr><th>Type</th><th>Effect</th></tr></thead>
+    <tbody>
+      <tr><td><span class="badge blue">Company event</span></td><td>Information only. Does not reduce working days</td></tr>
+      <tr><td><span class="badge amber">Holiday</span></td><td>"Deduct from working days" and "Paid day" switches, both on by default. The end date may be left empty</td></tr>
+    </tbody>
+  </table></div>
+  <h3>Rules to know</h3>
+  <ul>
+    <li>Title is required, 1 to 120 characters.</li>
+    <li>Event type and country are required.</li>
+    <li>Start date cannot be after the end date.</li>
+    <li>A timed event needs a start and end time, unless <strong>All day</strong> is ticked.</li>
+    <li>Delete asks for confirmation.</li>
+    <li>Import can optionally overwrite existing entries and then reports how many were created, updated and skipped.</li>
+  </ul>
+  <h3>Things to check when testing</h3>
+  <ul>
+    <li>A multi-day holiday shows on every day in the range.</li>
+    <li>Import the same year twice, with and without overwrite.</li>
+    <li>Buttons follow rights: create, edit and import, delete.</li>
+  </ul>
+  <div class="callout assume"><span class="dot">&#9888;</span><p><strong>Known limit:</strong> the form asks for event times, but only the dates are saved. Saved entries always display as "All day".</p></div>
+  <div class="callout assume"><span class="dot">&#9888;</span><p><strong>Known limit:</strong> the detail window shows "Created by: N/A" with a stock placeholder photo.</p></div>
+  <details class="collapse"><summary>For developers</summary><div class="card">
+    <p>Route <code>/holidays</code>. Main files in <code>tenants/modules/holidays/</code>: <code>index.tsx</code>, <code>EvenListing/</code>, <code>EventDrawer/</code>, <code>EventDetail/</code>, <code>holidayApi.ts</code>.</p>
+    <div class="tbl-wrap"><table>
+      <thead><tr><th>Method</th><th>Path</th><th>Purpose</th></tr></thead>
+      <tbody>
+        <tr><td>GET</td><td><code>/holidays?page[size]=1000&amp;sort=start_date</code></td><td>Load all entries</td></tr>
+        <tr><td>POST / PUT / DELETE</td><td><code>/holidays</code>, <code>/holidays/{id}</code></td><td>Create, update, delete</td></tr>
+        <tr><td>POST</td><td><code>/holidays/import/google</code></td><td>Import public holidays</td></tr>
+      </tbody>
+    </table></div>
+    <p>Permissions: <code>read</code>, <code>create</code>, <code>update holiday</code> (also gates Import), <code>delete holiday</code>. State is local component state.</p>
+  </div></details>
+</section>
+
+<section id="subscribe">
+  <div class="crumb">Subscribe</div>
+  <h2>Subscribe</h2>
+  <p class="lede">A pricing page that compares the Basic and Pro plans and estimates the Pro cost.</p>
+  <div class="meta"><span class="chip">Address: <code>/subscribe</code></span><span class="chip">Used by: company users</span></div>
+  <h3>What you can do</h3>
+  <ul>
+    <li>Choose a country (sets the currency), monthly or annual billing, and the number of employees.</li>
+    <li>See the estimated total and compare features.</li>
+  </ul>
+  <h3>What you see on screen</h3>
+  <div class="tbl-wrap"><table>
+    <thead><tr><th>Item</th><th>Basic</th><th>Pro</th></tr></thead>
+    <tbody>
+      <tr><td>Price</td><td>Free</td><td>Per user per month: 35,000 VND, 350 JPY or 2.99 USD</td></tr>
+      <tr><td>Employees</td><td>Up to 10</td><td>11 or more</td></tr>
+      <tr><td>Advertising</td><td>Planned</td><td>Ad-free</td></tr>
+      <tr><td>Features</td><td>All included</td><td>All included</td></tr>
+    </tbody>
+  </table></div>
+  <h3>Rules to know</h3>
+  <ul>
+    <li>Volume discount: 10% from 30 employees, 20% from 100.</li>
+    <li>Annual billing: 12 months with 20% off.</li>
+    <li>Starting values: Vietnam, monthly, 30 employees. The minimum is 1.</li>
+  </ul>
+  <h3>Things to check when testing</h3>
+  <ul>
+    <li>Totals at 29, 30, 99 and 100 employees.</li>
+    <li>Currency format for each country.</li>
+  </ul>
+  <div class="callout assume"><span class="dot">&#9888;</span><p><strong>Known limit:</strong> the <strong>Upgrade</strong> button does nothing yet, and no payment is taken. Prices are fixed inside the app, not loaded from the server.</p></div>
+  <details class="collapse"><summary>For developers</summary><div class="card">
+    <p>Route <code>/subscribe</code>. Files: <code>tenants/modules/subscribe/index.tsx</code>, <code>index.styled.tsx</code>. No API calls. Constants <code>PRO_PRICES</code> and <code>getVolumeDiscount</code>. The menu entry is open to any tenant user.</p>
+  </div></details>
+</section>
+
+<section id="emp-dashboard">
+<div class="crumb">Employee portal &rsaquo; Employee page</div>
+<h2>Employee page</h2>
+<p class="lede">The home page of the employee portal: a welcome line and shortcut cards.</p>
+<div class="meta"><span class="chip">Address: <code>/employee</code></span><span class="chip">Used by: Employees (and admins who are in the Employee view)</span></div>
+<h3>What you can do</h3>
+<ul><li>Click a card to open My profile, Members, Calendar, My attendance, Leave requests, Paid leave balance, Employment contracts or Payslips.</li></ul>
+<h3>What you see on screen</h3>
+<div class="tbl-wrap"><table><tr><th>Item</th><th>Meaning</th></tr><tr><td>Welcome line</td><td>Your display name, or your email.</td></tr><tr><td>8 cards</td><td>Shortcuts; no numbers or live data.</td></tr></table></div>
+<h3>Rules to know</h3>
+<ul><li>Company users without admin access always see the employee portal. Admins switch with the view button in the app.</li><li>Opening <code>/</code> in the employee view, or an unknown address, brings you here.</li></ul>
+<h3>Things to check when testing</h3>
+<ul><li>Each of the 8 cards opens the right page.</li><li>Sign in as a plain employee: admin menu items must not appear.</li><li>Admin: switch to the employee view and back.</li></ul>
+<details class="collapse"><summary>For developers</summary><div class="card">
+<p><strong>Route:</strong> <code>/employee</code></p><p><strong>Main files:</strong> <code>src/tenants/modules/employee-portal/Dashboard.tsx</code></p><div class="tbl-wrap"><table><tr><th>Method</th><th>Path</th><th>Purpose</th></tr></table></div><p><strong>Permission:</strong> none on the route; the Employee view shows these routes (<code>useTenantViewMode</code>)</p><p><strong>State:</strong> signed-in user from auth</p>
+</div></details>
+</section>
+
+<section id="emp-profile">
+<div class="crumb">Employee portal &rsaquo; My profile</div>
+<h2>My profile</h2>
+<p class="lede">See your own employment record and choose what colleagues can see about you.</p>
+<div class="meta"><span class="chip">Address: <code>/employee/profile</code></span><span class="chip">Used by: Employees (and admins who are in the Employee view)</span></div>
+<h3>What you can do</h3>
+<ul><li>Read personal, identity, employment, work, payroll, bank and tax details.</li><li>Open details of your shift, leave policy, allowances, social insurance salary base and dependents.</li><li>Press <strong>Edit</strong> to set each private field to Public or Private for the member directory.</li><li>Jump to Employment contracts, Attendance or Leave.</li></ul>
+<h3>What you see on screen</h3>
+<div class="tbl-wrap"><table><tr><th>Item</th><th>Meaning</th></tr><tr><td>Header</td><td>Photo, name, employment status, position, department, branch, employee code.</td></tr><tr><td>Tabs</td><td>The five tabs (Overview, Attendance, Payslip, Requests, Leave) are one shared profile screen; each menu item opens it on its own tab.</td></tr><tr><td>Attendance snapshot</td><td>Quick view with a link to the Attendance tab.</td></tr><tr><td>Leave balance card</td><td>Quick view with "Details" to the Leave tab.</td></tr></table></div>
+<h3>Rules to know</h3>
+<ul><li>Employees cannot change name, phone, date of birth or other HR data here. Only HR can.</li><li><strong>Edit</strong> changes only directory privacy: phone number, date of birth, address, citizen ID, date of issue, place of issue.</li><li>New fields are Private by default. HR and admins can still see what they need for work.</li></ul>
+<h3>Things to check when testing</h3>
+<ul><li>Toggle a field to Private, then check Members with another account.</li><li>A save failure shows "Could not save your changes."</li><li>A user with no employee record: header shows a dash and tabs stay empty.</li></ul>
+<details class="collapse"><summary>For developers</summary><div class="card">
+<p><strong>Route:</strong> <code>/employee/profile</code></p><p><strong>Main files:</strong> <code>src/tenants/modules/employee-portal/SelfProfileView.tsx</code>, <code>selfProfileAdapter.ts</code>, <code>src/tenants/modules/human-resources/employees/DetailView/</code></p><div class="tbl-wrap"><table><tr><th>Method</th><th>Path</th><th>Purpose</th></tr><tr><td>GET</td><td><code>/user/my-profile</code></td><td>Header and profile data</td></tr><tr><td>PATCH</td><td><code>/user/my-profile</code></td><td>Save directory_visibility</td></tr><tr><td>GET</td><td><code>/user/my-balances</code></td><td>Overview leave card</td></tr><tr><td>GET</td><td><code>/user/my-requests</code></td><td>Overview requests data</td></tr></table></div><p><strong>Permission:</strong> none on the route; the Employee view shows these routes (<code>useTenantViewMode</code>)</p><p><strong>State:</strong> local state; <code>updateUser</code> updates the auth slice; shared tabs run with <code>selfService</code></p>
+</div></details>
+</section>
+
+<section id="emp-members">
+<div class="crumb">Employee portal &rsaquo; Members</div>
+<h2>Members</h2>
+<p class="lede">The company directory: find colleagues and see their contact details.</p>
+<div class="meta"><span class="chip">Address: <code>/employee/members</code></span><span class="chip">Used by: Employees (and admins who are in the Employee view)</span></div>
+<h3>What you can do</h3>
+<ul><li>Search by name, email, phone, employee code, department, position or shift (accents are ignored).</li><li>Switch view: <strong>List</strong>, <strong>Grid</strong> or <strong>By department</strong>.</li><li>Click a person to open their profile panel; click an email or phone to contact them.</li></ul>
+<h3>What you see on screen</h3>
+<div class="tbl-wrap"><table><tr><th>Item</th><th>Meaning</th></tr><tr><td>List</td><td>Name, department, position, email, phone, shift tag.</td></tr><tr><td>Grid</td><td>Photo cards, up to four per row.</td></tr><tr><td>By department</td><td>Groups with a head count; people without one are under "Not assigned".</td></tr><tr><td>Member profile panel</td><td>Code, email, phone, gender, date of birth, department, shift with hours, citizen ID, issue date and place, address, current address.</td></tr></table></div>
+<h3>Rules to know</h3>
+<ul><li>Private fields come through empty and show "-".</li><li>All members are loaded at once (no paging on screen).</li></ul>
+<h3>Things to check when testing</h3>
+<ul><li>Search Vietnamese names with and without accents.</li><li>Company with more than 500 employees: everyone appears.</li><li>Shift hours show next to the shift name.</li><li>Current address and gender have no privacy switch in My profile: confirm what the server returns.</li></ul>
+<details class="collapse"><summary>For developers</summary><div class="card">
+<p><strong>Route:</strong> <code>/employee/members</code></p><p><strong>Main files:</strong> <code>src/tenants/modules/employee-portal/Members.tsx</code>, <code>memberDirectory.ts</code></p><div class="tbl-wrap"><table><tr><th>Method</th><th>Path</th><th>Purpose</th></tr><tr><td>GET</td><td><code>/user/directory-members?page[size]=500</code></td><td>All members, page by page</td></tr><tr><td>GET</td><td><code>/departments</code></td><td>Grouping</td></tr><tr><td>GET</td><td><code>/shifts</code></td><td>Shift hours, only if missing</td></tr><tr><td>GET</td><td><code>/user/my-profile</code></td><td>Shift hours fallback</td></tr></table></div><p><strong>Permission:</strong> none on the route; the Employee view shows these routes (<code>useTenantViewMode</code>)</p><p><strong>State:</strong> local component state; search done in the browser</p>
+</div></details>
+</section>
+
+<section id="emp-calendar">
+<div class="crumb">Employee portal &rsaquo; Calendar</div>
+<h2>Calendar</h2>
+<p class="lede">See company events and add new ones, in the company time zone.</p>
+<div class="meta"><span class="chip">Address: <code>/employee/calendar</code></span><span class="chip">Used by: Employees (and admins who are in the Employee view)</span></div>
+<h3>What you can do</h3>
+<ul><li>Browse by month or year and click a date to list its events.</li><li>Open an event to see details and join the online meeting.</li><li>Press <strong>Create event</strong>.</li></ul>
+<h3>What you see on screen</h3>
+<div class="tbl-wrap"><table><tr><th>Item</th><th>Meaning</th></tr><tr><td>Calendar</td><td>Up to two event names per cell, then "+N". Cancelled events are grey.</td></tr><tr><td>Day list</td><td>Time, location and status: Confirmed, Cancelled or Tentative.</td></tr><tr><td>Event detail</td><td>Start, end, location, organizer, description, "Join online meeting" for https links.</td></tr></table></div>
+<h3>Rules to know</h3>
+<ul><li>Title (up to 255 characters) and time are required; end must be after start.</li><li>Location up to 255 characters, description up to 5000.</li><li>Default time is 09:00 to 10:00 on the selected date, in 5 minute steps. Past dates are allowed.</li><li>An unknown status shows as Tentative.</li></ul>
+<h3>Things to check when testing</h3>
+<ul><li>Computer time zone different from the company: event times and "today" follow the company.</li><li>Title with only spaces is refused.</li><li>A new event appears at once on the right date.</li><li>An event over several days shows only on its start date.</li></ul>
+<div class="callout assume"><span class="dot">&#9888;</span><p><strong>Known limit:</strong> Events cannot be edited or deleted from this page.</p></div>
+<details class="collapse"><summary>For developers</summary><div class="card">
+<p><strong>Route:</strong> <code>/employee/calendar</code></p><p><strong>Main files:</strong> <code>src/tenants/modules/employee-portal/EventCalendar.tsx</code>, <code>eventCalendarUtils.ts</code></p><div class="tbl-wrap"><table><tr><th>Method</th><th>Path</th><th>Purpose</th></tr><tr><td>GET</td><td><code>/user/my-events?include=googleAttendances&amp;sort=start_datetime</code></td><td>List</td></tr><tr><td>POST</td><td><code>/user/my-events</code></td><td>Create</td></tr></table></div><p><strong>Permission:</strong> none on the route; the Employee view shows these routes (<code>useTenantViewMode</code>)</p><p><strong>State:</strong> local state; <code>useCompanyTimezone</code></p>
+</div></details>
+</section>
+
+<section id="emp-attendance">
+<div class="crumb">Employee portal &rsaquo; My attendance</div>
+<h2>My attendance</h2>
+<p class="lede">Check in and out, and review your working days.</p>
+<div class="meta"><span class="chip">Address: <code>/employee/attendance</code></span><span class="chip">Used by: Employees (and admins who are in the Employee view)</span></div>
+<h3>What you can do</h3>
+<ul><li>Press <strong>Check in</strong> or <strong>Check out</strong>.</li><li>Show This month, Last month, or any date range.</li><li>See this week at a glance.</li></ul>
+<h3>What you see on screen</h3>
+<div class="tbl-wrap"><table><tr><th>Item</th><th>Meaning</th></tr><tr><td>Number tiles</td><td>Worked days, On time, Late, Early leave, Absent, Leave days, Overtime, Approved overtime.</td></tr><tr><td>Daily records</td><td>Date, check in (red if late), check out (red if early), hours. 15 rows per page. Approved leave is marked.</td></tr><tr><td>Attendance trend</td><td>This week Monday to Friday (Saturday too if your shift works it): On time, Late, On leave, Off.</td></tr></table></div>
+<h3>Rules to know</h3>
+<ul><li>Check in is disabled after you have checked in today, or while an overnight shift still needs a check-out.</li><li>Check out is enabled after check in, until you check out. It stays enabled for an open overnight shift.</li><li>The check is recorded as web, not outside, with your first branch.</li></ul>
+<h3>Things to check when testing</h3>
+<ul><li>Check in twice and check out twice.</li><li>Overnight shift: check out the next morning.</li><li>Server refusal (for example location rule): its message is shown.</li><li>Switch ranges quickly: the table must match the last choice.</li></ul>
+<details class="collapse"><summary>For developers</summary><div class="card">
+<p><strong>Route:</strong> <code>/employee/attendance</code></p><p><strong>Main files:</strong> <code>src/tenants/modules/employee-portal/SelfProfileView.tsx</code>, <code>DetailView/tabs/AttendanceTab.tsx</code></p><div class="tbl-wrap"><table><tr><th>Method</th><th>Path</th><th>Purpose</th></tr><tr><td>GET</td><td><code>/user/my-profile</code></td><td>Header and profile data</td></tr><tr><td>GET</td><td><code>/user/my-attendances</code></td><td>Records and summary (include_summary=1)</td></tr><tr><td>POST</td><td><code>/users/action/check-in</code></td><td>Check in</td></tr><tr><td>PATCH</td><td><code>/users/action/check-out</code></td><td>Check out</td></tr></table></div><p><strong>Permission:</strong> none on the route; the Employee view shows these routes (<code>useTenantViewMode</code>)</p><p><strong>State:</strong> local component state</p>
+</div></details>
+</section>
+
+<section id="emp-leave-requests">
+<div class="crumb">Employee portal &rsaquo; Leave requests</div>
+<h2>Leave requests</h2>
+<p class="lede">Send a leave request and follow its status.</p>
+<div class="meta"><span class="chip">Address: <code>/employee/leave-requests</code></span><span class="chip">Used by: Employees (and admins who are in the Employee view)</span></div>
+<h3>What you can do</h3>
+<ul><li>Press <strong>New request</strong> to ask for leave.</li><li><strong>Cancel</strong> a request that is still waiting.</li><li>View approver and comment of a finished request.</li><li>Filter by status, type (Leave, Overtime) and period; open the full history.</li></ul>
+<h3>What you see on screen</h3>
+<div class="tbl-wrap"><table><tr><th>Item</th><th>Meaning</th></tr><tr><td>Tiles</td><td>Total requests, those waiting for review, approval rate.</td></tr><tr><td>Request history</td><td>Submitted, type, date, duration, content, approver, status, action.</td></tr><tr><td>Statuses</td><td>Wait review, Approved, Rejected, Cancelled.</td></tr><tr><td>Preview</td><td>Latest 10; "Full history" pages through 20 at a time.</td></tr></table></div>
+<h3>How it works</h3>
+<ol><li>Press New request.</li><li>Pick leave type and unit: <strong>Full / half day</strong> or <strong>Hours</strong>.</li><li>Choose dates (and first or second half, or working time).</li><li>Write the reason and submit.</li><li>Wait for the approver.</li></ol>
+<h3>Rules to know</h3>
+<ul><li>Leave type, dates and reason are required; reason up to 2000 characters.</li><li>Dates before today cannot be picked.</li><li>Hourly leave must start and end on the same day, in 15 minute steps.</li><li>Only waiting requests can be cancelled, and there is no confirmation question.</li><li>This form creates leave requests only.</li></ul>
+<h3>Things to check when testing</h3>
+<ul><li>Past date is disabled.</li><li>Hourly leave over two days is refused.</li><li>Half day: same start and end half is sent as a half-day request, including across several dates; check the day count.</li><li>Cancel updates the status and balance.</li><li>If loading fails, an error with Retry appears.</li></ul>
+<details class="collapse"><summary>For developers</summary><div class="card">
+<p><strong>Route:</strong> <code>/employee/leave-requests</code></p><p><strong>Main files:</strong> <code>src/tenants/modules/employee-portal/SelfProfileView.tsx</code>, <code>DetailView/tabs/RequestsTab.tsx</code>, <code>requestPresentation.ts</code></p><div class="tbl-wrap"><table><tr><th>Method</th><th>Path</th><th>Purpose</th></tr><tr><td>GET</td><td><code>/user/my-profile</code></td><td>Header and profile data</td></tr><tr><td>GET</td><td><code>/user/my-requests</code></td><td>All pages</td></tr><tr><td>POST</td><td><code>/user/my-requests</code></td><td>Create</td></tr><tr><td>PUT</td><td><code>/user/my-requests/{id}/cancel</code></td><td>Cancel</td></tr><tr><td>GET</td><td><code>/user/my-leave-types</code></td><td>Type list</td></tr></table></div><p><strong>Permission:</strong> none on the route; the Employee view shows these routes (<code>useTenantViewMode</code>)</p><p><strong>State:</strong> request slice <code>myRequests</code> plus local state</p><ul><li>Payload <code>option</code> = hourly, halfday (start half equals end half) or fullday; priority always medium.</li></ul>
+</div></details>
+</section>
+
+<section id="emp-leave-balances">
+<div class="crumb">Employee portal &rsaquo; Paid leave balance</div>
+<h2>Paid leave balance</h2>
+<p class="lede">How much leave you have, how much you used, and what is coming up.</p>
+<div class="meta"><span class="chip">Address: <code>/employee/leave-balances</code></span><span class="chip">Used by: Employees (and admins who are in the Employee view)</span></div>
+<h3>What you can do</h3>
+<ul><li>Check total, used and remaining days.</li><li>See the balance of each leave type.</li><li>Review leave history and upcoming leave.</li><li>Read your leave policy.</li></ul>
+<h3>What you see on screen</h3>
+<div class="tbl-wrap"><table><tr><th>Item</th><th>Meaning</th></tr><tr><td>Summary</td><td>Total, Used, Remaining across all types.</td></tr><tr><td>Leave balance</td><td>One meter per leave type.</td></tr><tr><td>Leave history</td><td>Your leave requests with date, days, approver and status.</td></tr><tr><td>Upcoming leave</td><td>Approved or waiting leave starting later.</td></tr><tr><td>Leave policy</td><td>Policy, accrual and approver.</td></tr></table></div>
+<h3>Rules to know</h3>
+<ul><li>The summary adds every leave type together.</li><li>With no policy or grant, you see "No leave balance records".</li></ul>
+<h3>Things to check when testing</h3>
+<ul><li>Remaining matches the sum of the type meters.</li><li>A newly approved request changes Used.</li><li>Check whether leave starting today appears in Upcoming leave (it may not, depending on the date format).</li></ul>
+<details class="collapse"><summary>For developers</summary><div class="card">
+<p><strong>Route:</strong> <code>/employee/leave-balances</code></p><p><strong>Main files:</strong> <code>src/tenants/modules/employee-portal/SelfProfileView.tsx</code>, <code>DetailView/tabs/LeaveTab.tsx</code></p><div class="tbl-wrap"><table><tr><th>Method</th><th>Path</th><th>Purpose</th></tr><tr><td>GET</td><td><code>/user/my-profile</code></td><td>Header and profile data</td></tr><tr><td>GET</td><td><code>/user/my-balances?include=leaveType</code></td><td>Balances</td></tr><tr><td>GET</td><td><code>/user/my-requests</code></td><td>History and upcoming</td></tr></table></div><p><strong>Permission:</strong> none on the route; the Employee view shows these routes (<code>useTenantViewMode</code>)</p><p><strong>State:</strong> <code>myRequests</code> from the request slice plus local state</p><ul><li>The history request asks for one page of 10000 rows.</li></ul>
+</div></details>
+</section>
+
+<section id="emp-contracts">
+<div class="crumb">Employee portal &rsaquo; Employment contracts</div>
+<h2>Employment contracts</h2>
+<p class="lede">See your own employment contracts and read each document.</p>
+<div class="meta"><span class="chip">Address: <code>/employee/contracts</code></span><span class="chip">Used by: Employees (and admins who are in the Employee view)</span></div>
+<h3>What you can do</h3>
+<ul><li>Click a contract number to open the contract.</li><li>Press <strong>Open document</strong> for the file, when there is one.</li></ul>
+<h3>What you see on screen</h3>
+<div class="tbl-wrap"><table><tr><th>Item</th><th>Meaning</th></tr><tr><td>Table</td><td>Contract number, title, start date, end date (DD-MM-YYYY), status.</td></tr><tr><td>Side panel</td><td>The contract document.</td></tr></table></div>
+<h3>Rules to know</h3>
+<ul><li>View only. Signing is done from the emailed link or by HR on their screen.</li></ul>
+<h3>Things to check when testing</h3>
+<ul><li>Only your own contracts are listed.</li><li>Contract with no file and no preview: the panel is empty.</li><li>Status text is translated.</li><li>Dates missing show "-".</li></ul>
+<div class="callout assume"><span class="dot">&#9888;</span><p><strong>Known limit:</strong> There is no sign button on this page.</p></div>
+<details class="collapse"><summary>For developers</summary><div class="card">
+<p><strong>Route:</strong> <code>/employee/contracts</code></p><p><strong>Main files:</strong> <code>src/tenants/modules/employee-portal/Contracts.tsx</code></p><div class="tbl-wrap"><table><tr><th>Method</th><th>Path</th><th>Purpose</th></tr><tr><td>GET</td><td><code>/user/my-contracts</code></td><td>List</td></tr><tr><td>GET</td><td><code>/user/my-contracts/{id}</code></td><td>Detail: html and pdfUrl</td></tr></table></div><p><strong>Permission:</strong> none on the route; the Employee view shows these routes (<code>useTenantViewMode</code>)</p><p><strong>State:</strong> local state; HTML shown in a sandboxed iframe</p>
+</div></details>
+</section>
+
+<section id="emp-payslips">
+  <div class="crumb">Employee portal &rsaquo; Payslips</div>
+  <h2>Payslips (page title: My payslips)</h2>
+  <p class="lede">Employees read their published payslips and confirm that they reviewed them.</p>
+  <div class="meta"><span class="chip">Address: <code>/employee/payslips</code></span><span class="chip">Used by: employees (own payslips)</span></div>
+  <h3>What you can do</h3>
+  <ul>
+    <li>Choose a payslip by period and version.</li>
+    <li>Press <strong>I have reviewed this payslip</strong> to confirm it.</li>
+  </ul>
+  <h3>What you see on screen</h3>
+  <div class="tbl-wrap"><table>
+    <thead><tr><th>Item</th><th>Meaning</th></tr></thead>
+    <tbody>
+      <tr><td>Company name and address</td><td>Shown when provided.</td></tr>
+      <tr><td>Employee, Payroll period, Period dates</td><td>Who and which period.</td></tr>
+      <tr><td>Allowance, Overtime, Insurance, Other deduction tables</td><td>Shown only when there is data. Insurance lists the employee and company share.</td></tr>
+      <tr><td>Summary table</td><td>Gross, bonus, leave buyout, overtime, leave and lateness deductions, insurance, PIT (income tax), visa fee, total deductions, tax refund and net pay.</td></tr>
+      <tr><td>Acknowledged at / Not yet acknowledged</td><td>Your confirmation status.</td></tr>
+    </tbody>
+  </table></div>
+  <h3>Rules to know</h3>
+  <ul>
+    <li>Only published payslips appear. Before that the page says "No payslips yet".</li>
+    <li>The figures are a fixed copy; later payroll changes do not alter them.</li>
+    <li>A payslip can be acknowledged once.</li>
+    <li>A link from the email can open one payslip directly; if it is gone, "no longer available" is shown.</li>
+  </ul>
+  <h3>Things to check when testing</h3>
+  <ul>
+    <li>Employee with no published payslip.</li>
+    <li>Two versions of the same month: both listed and showing their own figures.</li>
+    <li>Acknowledge, reload, and confirm the status stays and appears on the Payslip delivery page.</li>
+    <li>Open another employee's payslip link: it must not be shown.</li>
+    <li>Compare net pay with the Payroll calculation figures at the time of publishing.</li>
+  </ul>
+  <h3>Related page: single payslip view</h3>
+  <p>A second, older payslip screen exists at its own address. It shows gross, deductions and net summary boxes, earnings and deductions, tax and insurance cards, with Print and Export CSV. It is not in the menu, and no current screen links to it.</p>
+  <div class="callout assume"><span class="dot">&#9888;</span><p><strong>Known limit:</strong> The "My payslips" page has no download or print button.</p></div>
+  <details class="collapse"><summary>For developers</summary><div class="card">
+    <p>Routes: <code>/employee/payslips?publication={id}</code>; legacy <code>/payroll/payslip?periodId=&amp;employeeId=&amp;period=</code> (no permission check). The legacy presentation is also reused by the Payslips tab in employee detail.</p>
+    <p>Files: <code>payroll/publications/EmployeePayslips.tsx</code>, <code>PublishedDocument.tsx</code>, <code>api.ts</code>; legacy <code>payroll/payslip/</code>.</p>
+    <div class="tbl-wrap"><table>
+      <thead><tr><th>Method</th><th>Path</th><th>Purpose</th></tr></thead>
+      <tbody>
+        <tr><td>GET</td><td><code>/user/my-payslip-publications</code>, <code>/user/my-payslip-publications/{id}</code></td><td>List and detail</td></tr>
+        <tr><td>POST</td><td><code>/user/my-payslip-publications/{id}/acknowledge</code></td><td>Confirm (sends version and checksum)</td></tr>
+        <tr><td>GET</td><td><code>/payslips?filter[period]=&amp;filter[employee]=</code></td><td>Legacy single payslip</td></tr>
+      </tbody>
+    </table></div>
+  </div></details>
+</section>
+
+<section id="account-signin">
+  <div class="crumb">Before you sign in &rsaquo; Sign in</div>
+  <h2>Sign In and password recovery</h2>
+  <p class="lede">The entry door of HRoi. People sign in with email and password, or ask for a link to set a new password.</p>
+  <div class="meta"><span class="chip">Address: <code>/signin</code></span><span class="chip">Used by: everyone with an account</span></div>
+  <h3>What you can do</h3>
+  <ul>
+    <li>Sign in with email and password.</li>
+    <li>Tick <strong>Remember email</strong> so the email is filled in next time. The password is never saved.</li>
+    <li>Click <strong>Forgot password?</strong> to receive a reset link by email.</li>
+    <li>Set a new password from that link.</li>
+  </ul>
+  <p>There is no self sign-up on this screen. New companies apply through the <a href="#public-pages">trial page</a>.</p>
+  <h3>What you see on screen</h3>
+  <div class="tbl-wrap"><table>
+    <tr><th>Item</th><th>Meaning</th></tr>
+    <tr><td>Email</td><td>Required, must look like an email address</td></tr>
+    <tr><td>Password</td><td>Required, 6 to 128 characters</td></tr>
+    <tr><td>Remember email</td><td>Keeps the email on this browser</td></tr>
+    <tr><td>Login</td><td>Signs you in; shows a spinner while working</td></tr>
+    <tr><td>Forgot password screen</td><td>One Email box and a Send button</td></tr>
+    <tr><td>New Password screen</td><td>New Password and Confirm Password</td></tr>
+  </table></div>
+  <h3>How sign-in works</h3>
+  <ol>
+    <li>The system checks the email and password.</li>
+    <li>It loads your profile, your language and your role's permissions.</li>
+    <li>People allowed into company administration land on the company dashboard. Everyone else lands on the employee dashboard.</li>
+  </ol>
+  <h3>How password reset works</h3>
+  <ol>
+    <li>Enter your email and press <strong>Send</strong>. On success you are returned to Sign In.</li>
+    <li>Open the link in the email. The system checks that the link is still valid.</li>
+    <li>Type the new password twice and press <strong>Change Password</strong>. You then go to Sign In.</li>
+  </ol>
+  <h3>Rules to know</h3>
+  <ul>
+    <li>A new password needs 12 to 128 characters.</li>
+    <li>An account locked after too many wrong tries shows a lock message in Vietnamese.</li>
+    <li>If you are already signed in, the sign-in and reset addresses send you to your home page.</li>
+    <li>If the app cannot check your session at start-up, the loading spinner gives up after 16 seconds.</li>
+  </ul>
+  <h3>Support access ("Impersonating")</h3>
+  <p>A platform Super Admin can open a company account through a one-time link, to give support.</p>
+  <ul>
+    <li>A yellow bar shows the company, the person and the time the session ends.</li>
+    <li><strong>End impersonation</strong> closes the session.</li>
+    <li>It affects only that browser tab. Normal sign-ins in other tabs are not touched.</li>
+    <li>A used, expired or wrong link shows an error that asks you to request a new session.</li>
+  </ul>
+  <h3>Things to check when testing</h3>
+  <ul>
+    <li>Wrong password, unknown email, empty fields, locked account.</li>
+    <li>Password of 5 characters on Sign In; 11 characters on New Password.</li>
+    <li>Reset link: valid, expired, used twice, edited by hand.</li>
+    <li>"Remember email" ticked and unticked, then sign out and reload.</li>
+    <li>Impersonation: reload the tab, wait for expiry, open a second normal tab.</li>
+  </ul>
+  <div class="callout assume"><span class="dot">&#9888;</span><p><strong>Known limit:</strong> The reset screens are written in English only, apart from the "link invalid" message, which is Vietnamese only. From reading the code, that message may also flash briefly while a valid link is still being checked.</p></div>
+  <div class="callout assume"><span class="dot">&#9888;</span><p><strong>Known limit:</strong> The "Re-send" countdown timer exists in the code but is never started. Signing out does not tell the server to cancel the sign-in (it only clears the browser), except for support sessions.</p></div>
+  <details class="collapse"><summary>For developers</summary><div class="card">
+    <p>Routes: <code>/signin</code>, <code>/forget-password</code>, <code>/reset-password?token=&amp;email=&amp;tenant_id=</code>, <code>/password-reset/:token</code>, <code>/impersonate</code>. <code>/confirm-signup</code> renders an empty component.</p>
+    <p>Files (under <code>src/tenants/modules/auth/</code>): <code>Signin/SigninJwtAuth.tsx</code>, <code>ForgetPassword/ForgetPasswordJwtAuth.tsx</code>, <code>publicPasswordApi.ts</code>, <code>ImpersonateLanding/index.tsx</code>, <code>ImpersonationBanner.tsx</code>, <code>TenantAuthContext.ts</code>, <code>redux/sagas/authSagas.ts</code>.</p>
+    <div class="tbl-wrap"><table>
+      <tr><th>Method</th><th>Path</th><th>Purpose</th></tr>
+      <tr><td>POST</td><td><code>/login</code></td><td>Get access token</td></tr>
+      <tr><td>GET</td><td><code>/user/my-profile</code></td><td>Profile, roles, files, employee</td></tr>
+      <tr><td>POST</td><td><code>/audit/log</code></td><td>Record the login (not awaited by sign-in)</td></tr>
+      <tr><td>POST</td><td><code>/password/email</code></td><td>Send reset link</td></tr>
+      <tr><td>GET</td><td><code>/password/reset/validate</code></td><td>Check link</td></tr>
+      <tr><td>POST</td><td><code>/password/reset</code></td><td>Save new password</td></tr>
+      <tr><td>POST</td><td><code>/impersonate/redeem</code>, <code>/impersonate/end</code></td><td>Start and end support session</td></tr>
+    </table></div>
+    <p>Before the audit call the browser asks the third-party service <code>api.ipify.org</code> for the user's public IP (2.5 s limit). Password calls use a separate client that sends no stored token. Impersonation data is kept in <code>sessionStorage</code> and the one-time code is removed from the address bar immediately.</p>
+    <p>State: <code>auth</code> slice. Firebase, Auth0 and AWS Cognito sign-in screens exist in the folder but are not routed.</p>
+  </div></details>
+</section>
+
+<section id="account-initial-password">
+  <div class="crumb">First-time setup &rsaquo; Initial password and company setup</div>
+  <h2>First-time setup</h2>
+  <p class="lede">What a new user or a new company meets on day one: set a password, complete the company details, then follow the setup guide.</p>
+  <div class="meta"><span class="chip">Address: <code>/initial-password</code></span><span class="chip">Used by: newly invited users, new company admins</span></div>
+  <h3>1. Set your initial HRoi password</h3>
+  <ol>
+    <li>Open the setup link you received. The page shows your company and email.</li>
+    <li>Type a new password twice (12 to 128 characters) and press <strong>Set password</strong>.</li>
+    <li>When it says the password is set, press <strong>Sign in</strong>.</li>
+  </ol>
+  <div class="tbl-wrap"><table>
+    <tr><th>Message on screen</th><th>What it means</th></tr>
+    <tr><td>Checking setup link&hellip;</td><td>Please wait</td></tr>
+    <tr><td>Link is invalid, expired or already used</td><td>Ask your administrator for help. Links last 24 hours.</td></tr>
+    <tr><td>Result is not yet confirmed</td><td>Do not type another password. Press <strong>Check status</strong>.</td></tr>
+    <tr><td>Setup needs administrator recovery</td><td>Contact your administrator</td></tr>
+    <tr><td>Result verification has expired</td><td>Try signing in with the password you chose</td></tr>
+  </table></div>
+  <h3>2. Company information gate (company admins)</h3>
+  <p>Until four company details are filled in, every admin page sends you to the Company information edit page.</p>
+  <ul>
+    <li>Required: <strong>company name, tax code, phone, address</strong>.</li>
+    <li>It does not apply to the employee view or to a Super Admin who is not inside a company.</li>
+    <li>If the details cannot be loaded, the gate lets you through.</li>
+  </ul>
+  <h3>3. Setup guide (7 steps)</h3>
+  <p>A <strong>Setup guide</strong> button shows company admins what is still missing. It disappears when all steps are done.</p>
+  <div class="tbl-wrap"><table>
+    <tr><th>Step</th><th>Page it opens</th><th>Done when</th></tr>
+    <tr><td>1. Create branch</td><td>Company &rsaquo; Branch</td><td>At least one branch exists</td></tr>
+    <tr><td>2. Create department</td><td>Company &rsaquo; Department</td><td>At least one department exists</td></tr>
+    <tr><td>3. Create position</td><td>Company &rsaquo; Position</td><td>At least one position exists</td></tr>
+    <tr><td>4. Create role permission</td><td>Company &rsaquo; Role &amp; Permission</td><td>At least one role exists</td></tr>
+    <tr><td>5. Create shift</td><td>Attendance &rsaquo; Shift</td><td>At least one shift exists</td></tr>
+    <tr><td>6. Create employee</td><td>HR &rsaquo; Employee List</td><td>At least one employee exists</td></tr>
+    <tr><td>7. Create leave policy</td><td>Request &rsaquo; Leave Policy</td><td>At least one leave policy exists</td></tr>
+  </table></div>
+  <p>Steps 6 and 7 are greyed out until steps 1 to 5 are done. Short pop-up hints point to the button to click.</p>
+  <h3>4. Apply presets</h3>
+  <ul>
+    <li>Some list pages (Department, Position, Allowance, Request Type) offer <strong>Apply presets</strong> to create ready-made records.</li>
+    <li>A window previews the records. Choose <strong>Apply</strong> or <strong>Later</strong>.</li>
+    <li>It opens by itself on an empty list until you choose <strong>Later</strong>.</li>
+    <li>Items that already exist are skipped, and a message tells you how many.</li>
+  </ul>
+  <h3>Things to check when testing</h3>
+  <ul>
+    <li>Setup link: valid, expired, used twice, shortened or edited.</li>
+    <li>Passwords that are too short, too long, or do not match.</li>
+    <li>Lose the network while submitting, then use <strong>Check status</strong>.</li>
+    <li>Remove one of the four company details and try to open another page.</li>
+    <li>Apply the same preset twice.</li>
+  </ul>
+  <div class="callout assume"><span class="dot">&#9888;</span><p><strong>Known limit:</strong> The initial password page is English only and does not use the app's translations.</p></div>
+  <details class="collapse"><summary>For developers</summary><div class="card">
+    <p><code>/initial-password</code> is a separate entry: <code>index.html</code> reads <code>invitation</code> and <code>token</code> from the URL fragment, clears it, sets a no-referrer policy and skips third-party scripts. <code>main.tsx</code> then loads <code>initialPasswordEntry.tsx</code> instead of the app (no Redux, no router).</p>
+    <div class="tbl-wrap"><table>
+      <tr><th>Method</th><th>Path</th><th>Purpose</th></tr>
+      <tr><td>POST</td><td><code>/password/initial/validate</code></td><td>Check link, get a short proof</td></tr>
+      <tr><td>POST</td><td><code>/password/initial</code></td><td>Set password (with <code>Idempotency-Key</code>)</td></tr>
+      <tr><td>GET</td><td><code>/password/initial/status</code></td><td>Check an unconfirmed result</td></tr>
+      <tr><td>GET/POST</td><td><code>/presets/state</code>, <code>/presets/{entity}</code>, <code>.../apply</code>, <code>.../dismiss</code></td><td>Presets</td></tr>
+    </table></div>
+    <p>These initial-password calls use the fixed path <code>/api/v1</code>, not <code>VITE_API_BASE_URL</code>, so on a build whose API is on another host they depend on the web server forwarding <code>/api</code> (not confirmed for production).</p>
+    <p>Files: <code>tenants/modules/auth/InitialPassword/</code>, <code>@hro-ui/components/CompanyInfoCompletionGate/</code>, <code>@hro-ui/components/PresetGuide/</code>, <code>tenants/modules/base/components/UserGuideBoard/</code>, <code>tenants/modules/setup/redux/</code>. Step progress is computed by asking seven list endpoints for one record each and reading <code>meta.total</code>.</p>
+  </div></details>
+</section>
+
+<section id="account-my-profile">
+  <div class="crumb">Account &rsaquo; Profile, password and top bar</div>
+  <h2>My Profile, Change Password and the top bar</h2>
+  <p class="lede">Your own details and account tools, available from any page.</p>
+  <div class="meta"><span class="chip">Address: <code>/my-profile</code>, <code>/change-password</code></span><span class="chip">Used by: every signed-in user</span></div>
+  <h3>Top bar and user menu</h3>
+  <div class="tbl-wrap"><table>
+    <tr><th>Item</th><th>What it does</th></tr>
+    <tr><td>Menu button</td><td>Opens or folds the left menu</td></tr>
+    <tr><td>Go to employee page / Go to company admin</td><td>Switches between the two views. Only shown to people allowed into company administration.</td></tr>
+    <tr><td>Language flags</td><td>English, Vietnamese or Japanese. The choice is saved to your account. Shown only when multi-language is switched on.</td></tr>
+    <tr><td>Bell (Notifications)</td><td>Tabs <strong>All</strong> and <strong>Unread</strong>, grouped by today, yesterday and earlier. Click one to mark it read, or use <strong>Mark all as read</strong>.</td></tr>
+    <tr><td>Your name (left menu, top)</td><td>Change Password, Logout, and the view switch</td></tr>
+  </table></div>
+  <h3>My Profile</h3>
+  <p>A read-only summary of your employee record.</p>
+  <ul>
+    <li>Card: photo, name, position, basic salary per month (VND).</li>
+    <li>User Information: gender, phone, email, citizen ID, date and place of issue, role, birthday, address.</li>
+    <li>Employee Information: employment type, contract date, branch, direct manager, leave policy, shift, department, employee code.</li>
+    <li>Missing values show as "-".</li>
+  </ul>
+  <h3>Change Password</h3>
+  <ul>
+    <li>Fields: <strong>Old password</strong>, <strong>New password</strong>, <strong>Confirm new password</strong>.</li>
+    <li>The new password needs 12 to 128 characters and both entries must match.</li>
+    <li><strong>Update Password</strong> saves; <strong>Cancel</strong> or <strong>Back</strong> returns to the previous page.</li>
+  </ul>
+  <h3>Things to check when testing</h3>
+  <ul>
+    <li>Wrong old password: a clear error should appear.</li>
+    <li>Change language, reload, and sign in on another browser.</li>
+    <li>Open My Profile with an account that has no employee record.</li>
+    <li>Notification times for users outside the Vietnam time zone.</li>
+  </ul>
+  <div class="callout assume"><span class="dot">&#9888;</span><p><strong>Known limit:</strong> No menu or button links to My Profile in the current layout; you must type its address. The employee view does not have this address and uses its own "My profile" page.</p></div>
+  <div class="callout assume"><span class="dot">&#9888;</span><p><strong>Known limit:</strong> The password form empties as soon as you submit, even if the server then rejects it. "Time ago" in notifications assumes server times are 7 hours off (Vietnam time). The list is loaded when the bar appears and is not refreshed automatically.</p></div>
+  <details class="collapse"><summary>For developers</summary><div class="card">
+    <p>Files: <code>tenants/modules/account/MyProfile/index.tsx</code>, <code>tenants/modules/profile/UserProfile/ChangePassword/index.tsx</code>, <code>@hro-ui/components/AppLayout/Default/AppHeader.tsx</code>, <code>AppSidebar.tsx</code>, <code>AppLayout/components/UserInfo</code> and <code>TenantViewSwitch</code>, <code>AppNotifications</code>, <code>AppLanguageSwitcher</code>.</p>
+    <div class="tbl-wrap"><table>
+      <tr><th>Method</th><th>Path</th><th>Purpose</th></tr>
+      <tr><td>PATCH</td><td><code>/users/{id}/change-password</code></td><td>Change password</td></tr>
+      <tr><td>PUT</td><td><code>/user/change-language</code></td><td>Save language</td></tr>
+      <tr><td>GET</td><td><code>/user/my-notifications</code>, <code>.../unread-count</code></td><td>Load notifications (up to 1000)</td></tr>
+      <tr><td>PUT</td><td><code>/user/my-notifications/{id}/read</code>, <code>.../mark-all-read</code></td><td>Mark as read</td></tr>
+    </table></div>
+    <p>No route permission. My Profile reads the <code>employeeDetail</code> slice. The narrow-screen "more" menu also lists a mail-style messages widget that shows built-in sample data.</p>
+  </div></details>
+</section>
+
+<section id="public-pages">
+  <div class="crumb">Public &rsaquo; Website, trial and system pages</div>
+  <h2>Public pages</h2>
+  <p class="lede">Pages that work without signing in: the marketing pages, the trial application, contract signing and error screens.</p>
+  <div class="meta"><span class="chip">Used by: visitors, new companies, contract signers</span></div>
+  <div class="tbl-wrap"><table>
+    <tr><th>Page</th><th>Address</th><th>Purpose</th></tr>
+    <tr><td>Introduction (version 1)</td><td><code>/hroi-introduce</code></td><td>Product website with Login and Free trial buttons, contacts and mobile app store links</td></tr>
+    <tr><td>Introduction (version 2)</td><td><code>/hroi-introduce2</code></td><td>Newer product website with the same two buttons</td></tr>
+    <tr><td>Trial application</td><td><code>/trial</code></td><td>A company asks for a trial workspace</td></tr>
+    <tr><td>Contract signature</td><td><code>/contract-sign/&hellip;</code></td><td>Sign a contract from an emailed link</td></tr>
+    <tr><td>Health</td><td><code>/health</code></td><td>Shows which version of the app is running</td></tr>
+    <tr><td>Error pages</td><td><code>/error-pages/&hellip;</code></td><td>401, 403, 404, 500, 503, Coming soon, Maintenance</td></tr>
+  </table></div>
+  <h3>Trial application form</h3>
+  <ol>
+    <li>Fill in the form (English, Vietnamese or Japanese) and attach the business licence.</li>
+    <li>The HRoi team reviews the company details.</li>
+    <li>If approved, a workspace is created and the admin account is sent by email.</li>
+  </ol>
+  <div class="tbl-wrap"><table>
+    <tr><th>Field</th><th>Rule</th></tr>
+    <tr><td>Country, legal identifier type, legal identifier, applicant name, applicant role</td><td>Required</td></tr>
+    <tr><td>Company name</td><td>Required, 2 to 150 characters</td></tr>
+    <tr><td>Business email</td><td>Required, valid format, 6 to 150 characters</td></tr>
+    <tr><td>Phone</td><td>Required, 9 to 15 characters</td></tr>
+    <tr><td>Business licence file</td><td>Required, up to 5 MB, allowed file types only</td></tr>
+    <tr><td>Website</td><td>Optional, must be a valid address</td></tr>
+    <tr><td>Expected member count</td><td>Optional, whole number from 1 to 1,000,000</td></tr>
+    <tr><td>Notes</td><td>Optional</td></tr>
+  </table></div>
+  <p>If the tax code or company name is already registered, the message appears next to that field.</p>
+  <h3>Contract signature</h3>
+  <ul>
+    <li>Shows the contract, the signer, the company, when the link expires, and whether you sign as employee or director.</li>
+    <li>Draw or provide your signature and submit. A "Signature received" message confirms it.</li>
+    <li>Broken links show <strong>Link not valid</strong>, <strong>Link expired</strong>, <strong>Link voided</strong> or <strong>Already signed</strong>.</li>
+    <li>There is no decline button on this public page.</li>
+  </ul>
+  <h3>Things to check when testing</h3>
+  <ul>
+    <li>Trial form: each rule above, a duplicate tax code, a duplicate company name, double-clicking submit.</li>
+    <li>Signature link: valid, expired, voided, already used.</li>
+    <li>A wrong address: signed-out and admin users see 404; employees are sent to their dashboard.</li>
+  </ul>
+  <div class="callout assume"><span class="dot">&#9888;</span><p><strong>Known limit:</strong> Two introduction pages exist side by side. Which one is the official website is not confirmed from the code.</p></div>
+  <details class="collapse"><summary>For developers</summary><div class="card">
+    <p>The first four are declared in <code>tenants/modules/pages.tsx</code> and rendered in <code>App.tsx</code> outside the sign-in provider. <code>/health</code> and error pages are in <code>AppRoutes/index.tsx</code> and <code>ErrorPagesRoutes.tsx</code>. <code>/health</code> prints <code>__BUILD_SHA__</code> ("unknown" on the dev server).</p>
+    <div class="tbl-wrap"><table>
+      <tr><th>Method</th><th>Path</th><th>Purpose</th></tr>
+      <tr><td>POST</td><td><code>/central/trial-applications</code></td><td>Send trial application (licence as file content)</td></tr>
+      <tr><td>GET</td><td><code>/contract-sign/{tenantId}/{token}</code></td><td>Read contract without using up the link</td></tr>
+      <tr><td>POST</td><td><code>/contract-sign/{tenantId}/{token}</code></td><td>Submit signature</td></tr>
+    </table></div>
+    <p>Files: <code>extraPages/HRoiIntroduce</code>, <code>HRoiIntroduce2</code>, <code>TrialApplication</code>, <code>public/ContractSign</code>, <code>errorPages</code>, <code>health</code>. The signing client deliberately sends no <code>Authorization</code> or <code>X-Tenant-Id</code> header.</p>
+  </div></details>
+</section>
+
+<section id="template-pages">
+  <div class="crumb">Not in the menu &rsaquo; Demo and template screens</div>
+  <h2>Demo and template screens</h2>
+  <p class="lede">Sample screens left over from the starter template the app was built on. They are not HRoi features and are not in any menu.</p>
+  <div class="meta"><span class="chip">Used by: developers as examples</span></div>
+  <div class="tbl-wrap"><table>
+    <tr><th>Group</th><th>Addresses</th><th>Contents</th><th>Reachable?</th></tr>
+    <tr><td>Apps</td><td><code>/apps/&hellip;</code></td><td>Mail, To-do, Calendar (spelled <code>calender</code>), Contact, Scrum board, Chat, Wall</td><td><span class="badge amber">Yes, by address</span></td></tr>
+    <tr><td>Third-party widgets</td><td><code>/third-party/&hellip;</code></td><td>Colour picker, map, file drop, notifications, player, calendar, slider, editor, file upload, charts, timeline</td><td><span class="badge amber">Yes, by address</span></td></tr>
+    <tr><td>User lists</td><td><code>/extra-pages/list-type/&hellip;</code></td><td>Flat, Modern, Standard</td><td><span class="badge amber">Yes, by address</span></td></tr>
+    <tr><td>Sample sign-in screens</td><td><code>/extra-pages/user/&hellip;</code></td><td>Sign in, sign up, forgot and reset password, lock screen (two styles)</td><td><span class="badge amber">Yes, by address</span></td></tr>
+    <tr><td>Extra pages</td><td><code>/extra-pages/&hellip;</code></td><td>About us, Contact us, Knowledge base, Portfolio, Blog, FAQ, Pricing, Account</td><td><span class="badge amber">Yes, by address</span></td></tr>
+    <tr><td>Invoice, menu levels</td><td>none</td><td>Code exists in the project</td><td><span class="badge gray">No</span></td></tr>
+  </table></div>
+  <h3>Things to check when testing</h3>
+  <ul>
+    <li>Do not report bugs on these screens as HRoi feature bugs without checking with the team.</li>
+    <li>They open for any signed-in user in the company view, with no permission check.</li>
+    <li><code>/subscribe</code> sits in the same route list but is a real menu item, documented separately.</li>
+  </ul>
+  <div class="callout assume"><span class="dot">&#9888;</span><p><strong>Known limit:</strong> These screens ship inside the live app. Removing or hiding them would be a clean-up task.</p></div>
+  <details class="collapse"><summary>For developers</summary><div class="card">
+    <p>Route files in <code>src/@hro-ui/core/AppRoutes/</code>: <code>AppsRoutes</code>, <code>ThirdPartyRoutes</code>, <code>RechartRoutes</code>, <code>UserListRoutes</code>, <code>UserPagesRoutes</code>, <code>ExtraPagesRoutes</code>. Screens live in <code>tenants/modules/apps</code>, <code>thirdParty</code>, <code>userList</code>, <code>userPages</code>, <code>extraPages</code>. They mostly rely on sample data from <code>@hro-ui/mockapi</code>.</p>
+  </div></details>
+</section>
+
+<section id="dev-architecture">
+  <div class="crumb">For developers &rsaquo; Architecture</div>
+  <h2>How the app is built</h2>
+  <p class="lede">HRoi is a web app that runs in the browser and talks to a separate server (the API). This page is a map of the code.</p>
+  <h3>Technology</h3>
+  <div class="tbl-wrap"><table>
+    <tr><th>Area</th><th>Used</th></tr>
+    <tr><td>Core</td><td>React 18, TypeScript, Vite 6</td></tr>
+    <tr><td>UI</td><td>Ant Design 5, styled-components</td></tr>
+    <tr><td>State</td><td>Redux Toolkit with redux-saga and redux-persist</td></tr>
+    <tr><td>Routing</td><td>React Router 6</td></tr>
+    <tr><td>HTTP</td><td>axios</td></tr>
+    <tr><td>Languages</td><td>react-intl (English, Vietnamese, Japanese offered)</td></tr>
+    <tr><td>Permissions</td><td>CASL</td></tr>
+    <tr><td>Tests</td><td>Vitest and Testing Library; Storybook for components</td></tr>
+  </table></div>
+  <h3>Folder map</h3>
+  <div class="tbl-wrap"><table>
+    <tr><th>Folder</th><th>Contents</th></tr>
+    <tr><td><code>src/@hro-ui/</code></td><td>Shared base: components, layouts, routes, constants, hooks, helpers, services, translations</td></tr>
+    <tr><td><code>src/tenants/modules/</code></td><td>Business features, one folder per area (company, human-resources, attendance, payroll, requests&hellip;)</td></tr>
+    <tr><td><code>src/tenants/redux/</code></td><td>Store, root reducer and root saga actually used by the app</td></tr>
+    <tr><td><code>__tests__/</code>, <code>__mocks__/</code></td><td>Extra tests (more sit next to source files in <code>src/</code>) and mocks</td></tr>
+    <tr><td><code>build-config/</code>, <code>scripts/release/</code></td><td>Build safety checks and release policy</td></tr>
+    <tr><td><code>scripts_dev/</code></td><td>Checks for hard-coded text and missing translation keys</td></tr>
+    <tr><td><code>Dockerfile</code>, <code>nginx/</code></td><td>Container build; web server returns <code>index.html</code> for unknown paths</td></tr>
+  </table></div>
+  <h3>How the app starts</h3>
+  <ol>
+    <li><code>index.html</code> loads <code>src/main.tsx</code>. <code>/initial-password</code> takes its own small entry; everything else loads <code>AppBootstrap.tsx</code>.</li>
+    <li><code>App.tsx</code> wraps providers: Redux, app settings, query parameters, theme, language, abilities, router.</li>
+    <li>Public pages are matched first. Everything else goes through <code>AppAuthProvider</code>, which checks the saved sign-in.</li>
+    <li><code>@hro-ui/core/AppLayout</code> picks menu and routes by view, waits for permissions, then draws the layout.</li>
+  </ol>
+  <h3>Sign-in session</h3>
+  <ul>
+    <li>Token, user id and tenant id are kept in <code>localStorage</code> (<code>sessionStorage</code> for support sessions) through <code>authStorage</code>.</li>
+    <li>The <code>auth</code> slice is persisted; temporary flags such as loading are excluded.</li>
+    <li>On start, <code>checkAuth</code> refreshes the profile. A saved session renders at once, without waiting.</li>
+  </ul>
+  <h3>Calling the server</h3>
+  <ul>
+    <li>Base address comes only from <code>VITE_API_BASE_URL</code>; the app throws if it is missing.</li>
+    <li>Use <code>jwtAxios</code> (<code>services/auth/jwt-auth</code>): it adds <code>Authorization</code> and <code>X-Tenant-Id</code>.</li>
+    <li>Paths are collected in <code>constants/ApiEndpoints.ts</code>; page addresses in <code>constants/webUrls.ts</code>.</li>
+    <li>Public flows (password reset, contract signing, impersonation) use their own clients without the stored token.</li>
+    <li>Messages to the user go through the <code>globalMessage</code> slice.</li>
+  </ul>
+  <h3>Settings (environment variables)</h3>
+  <div class="tbl-wrap"><table>
+    <tr><th>Name</th><th>Purpose</th></tr>
+    <tr><td><code>VITE_HROI_TARGET</code></td><td><code>uat</code> or <code>production</code>; required to build</td></tr>
+    <tr><td><code>VITE_API_BASE_URL</code></td><td>Must match the target in <code>scripts/release/policy.json</code></td></tr>
+    <tr><td><code>VITE_API_PROXY_TARGET</code></td><td>Where the dev server forwards <code>/api/v1</code> (allow list only)</td></tr>
+    <tr><td><code>VITE_INITIAL_URL</code></td><td>Page opened after sign-in</td></tr>
+    <tr><td><code>VITE_MULTILINGUAL</code></td><td>Shows the language switcher</td></tr>
+    <tr><td><code>VITE_FILESTACK_KEY</code></td><td>File upload service key</td></tr>
+    <tr><td><code>VITE_PRIMARY_COLOR</code>, <code>VITE_SECONDARY_COLOR</code>, <code>VITE_THEME_MODE</code>, <code>VITE_NAV_STYLE</code>, <code>VITE_LAYOUT_TYPE</code></td><td>Look and layout</td></tr>
+    <tr><td><code>VITE_ENABLE_MOCKS</code></td><td>Dev only: use sample server responses</td></tr>
+    <tr><td><code>VITE_CONTRACT_MOCK</code></td><td>Sample data for labor contracts</td></tr>
+  </table></div>
+  <p>The full commented list is in <code>.env.example</code>.</p>
+  <h3>Commands</h3>
+  <div class="tbl-wrap"><table>
+    <tr><th>Command</th><th>Does</th></tr>
+    <tr><td><code>npm run dev</code></td><td>Dev server on port 5175</td></tr>
+    <tr><td><code>npm run build:uat</code> / <code>build:production</code></td><td>Build for one target</td></tr>
+    <tr><td><code>npm test</code></td><td>Vitest</td></tr>
+    <tr><td><code>npm run test:build-config</code></td><td>Tests for the build checks</td></tr>
+    <tr><td><code>npm run lint</code></td><td>ESLint, no warnings allowed</td></tr>
+    <tr><td><code>npm run storybook</code></td><td>Component catalogue on port 6006</td></tr>
+  </table></div>
+  <h3>Adding a new admin page</h3>
+  <ol>
+    <li>Create the screen under <code>tenants/modules/&lt;area&gt;/</code>.</li>
+    <li>Add a lazy route with its permission in <code>AppRoutes/DashboardsRoutes.tsx</code>.</li>
+    <li>Add the menu item in <code>AppRoutes/routeConfig.tsx</code>.</li>
+    <li>Add the permission to <code>PermissionConst.ts</code> and the paths to <code>ApiEndpoints.ts</code>.</li>
+    <li>Add slice and saga; register them in <code>rootReducer.ts</code> and <code>rootSaga.ts</code>.</li>
+    <li>Add text keys to the <code>en_US</code>, <code>vi_VN</code> and <code>ja_JP</code> files in <code>services/localization/locales/</code>.</li>
+  </ol>
+  <h3>Things to watch</h3>
+  <ul>
+    <li>The theme settings panel is switched off in the default layout; ten other layouts exist in code.</li>
+    <li>Two other Redux stores (<code>src/core/redux</code>, <code>@hro-ui/redux/store</code>) exist beside the main one.</li>
+    <li>Jest config is also present, but <code>npm test</code> runs Vitest.</li>
+    <li>Extra language files (Arabic, Spanish, French, Italian, Chinese) are not offered in the switcher.</li>
+  </ul>
+  <div class="callout assume"><span class="dot">&#9888;</span><p><strong>Known limit:</strong> Token renewal looks for a saved refresh token, but no code saves one. An expired session therefore clears the saved sign-in and the request fails, without an automatic redirect from that step.</p></div>
+  <div class="callout assume"><span class="dot">&#9888;</span><p><strong>Known limit:</strong> A Google Maps key is written directly in <code>index.html</code> (check it is restricted to the right domains). <code>process.env</code> is defined as empty at build time, so settings read that way are always blank in the browser.</p></div>
+</section>
+
+<section id="glossary">
+  <div class="crumb">Reference</div>
+  <h2>Glossary</h2>
+  <p class="lede">Words used in this guide and in the app.</p>
+  <div class="tbl-wrap"><table>
+    <thead><tr><th>Word</th><th>Meaning</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Tenant</strong></td><td>One customer company using HRoi. Each company only sees its own data.</td></tr>
+      <tr><td><strong>Super admin</strong></td><td>The HRoi operator role that manages the customer companies.</td></tr>
+      <tr><td><strong>Role / permission</strong></td><td>A permission is one allowed action, such as "read branch". A role is a named set of permissions given to people.</td></tr>
+      <tr><td><strong>SI</strong></td><td>Social insurance. "SI salary" is the salary figure insurance contributions are calculated on.</td></tr>
+      <tr><td><strong>Allowance</strong></td><td>Extra pay on top of the basic salary, for example a meal or travel allowance.</td></tr>
+      <tr><td><strong>Payroll period</strong></td><td>The time span, usually a month, that one salary calculation covers.</td></tr>
+      <tr><td><strong>Payslip</strong></td><td>The statement showing one employee how their pay was calculated.</td></tr>
+      <tr><td><strong>Shift</strong></td><td>A defined working time, used to judge attendance.</td></tr>
+      <tr><td><strong>Kiosk</strong></td><td>A shared device where employees check in and out with face recognition.</td></tr>
+      <tr><td><strong>Leave policy</strong></td><td>The company rules for how much leave people get and how it works.</td></tr>
+      <tr><td><strong>Template</strong></td><td>A reusable starting version of a document or setting.</td></tr>
+      <tr><td><strong>API</strong></td><td>The server's "counter" that the web app asks for data and sends changes to.</td></tr>
+      <tr><td><strong>Route</strong></td><td>The part of the web address that decides which page opens.</td></tr>
+      <tr><td><strong>Mock data</strong></td><td>Made-up sample data used in place of real server data.</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+    <div class="pager"><a id="prev" href="#start"></a><a id="next" href="#start"></a></div>
+    <footer>
+      Source: the <code>hroi-workspace</code> frontend, branch <code>bugfix/VIO-4226-feedback</code>, commit <code>3171b9ab</code>, read on 2026-12-22. Described from the code only; the backend and a running app were not checked.
+    </footer>
+  </main>
+</div>
+
+<script>
+(function(){
+  var main=document.querySelector('.main'),
+      pages=[].slice.call(main.querySelectorAll(':scope>section')),
+      links=[].slice.call(document.querySelectorAll('.nav a[href^="#"]')),
+      prev=document.getElementById('prev'), next=document.getElementById('next'),
+      all=document.getElementById('show-all');
+  function name(id){
+    var a=links.filter(function(x){return x.hash==='#'+id})[0];
+    return a?a.textContent:id;
+  }
+  function show(){
+    var id=location.hash.slice(1), i=pages.findIndex(function(p){return p.id===id});
+    if(i<0) i=0;
+    pages.forEach(function(p,n){p.classList.toggle('current',n===i)});
+    links.forEach(function(a){a.classList.toggle('active',a.hash==='#'+pages[i].id)});
+    [[prev,i-1,'\u2190 '],[next,i+1,'']].forEach(function(t){
+      var p=pages[t[1]];
+      t[0].hidden=!p;
+      if(p){t[0].href='#'+p.id;t[0].textContent=t[2]+name(p.id)+(t[0]===next?' \u2192':'')}
+    });
+    if(main.classList.contains('paged')) window.scrollTo(0,0);
+    else pages[i].scrollIntoView();
+  }
+  all.addEventListener('click',function(){
+    var paged=main.classList.toggle('paged');
+    all.setAttribute('aria-pressed',String(!paged));
+    all.textContent=paged?'Show all pages':'Show one page at a time';
+    show();
+  });
+  addEventListener('hashchange',show);
+  show();
+})();
+</script>
+</body>
+</html>
